@@ -20,7 +20,8 @@ import { ArrowLeft, MailCheck } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Input, Label } from '../../components/ui/Field'
 import { Tabs } from '../../components/ui/Tabs'
-import { resendConfirmation, sendPasswordReset, signIn, signUp, useSync } from '../../lib/sync'
+import { NOT_CONFIRMED, resendConfirmation, sendPasswordReset, signIn, signUp, useSync, verifySignupCode } from '../../lib/sync'
+import { CodeInput } from './CodeInput'
 import { AuthShell } from './AuthShell'
 import { PasswordInput } from './PasswordInput'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
@@ -41,6 +42,8 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
+  const [code, setCode] = useState('')
+  const [codeBad, setCodeBad] = useState(false)
   const [linkNote] = useState(linkProblem)
   const desktop = useMediaQuery('(min-width: 1024px)')
 
@@ -50,6 +53,8 @@ export function LoginPage() {
     setMode(m)
     setError('')
     setNote('')
+    setCode('')
+    setCodeBad(false)
   }
 
   const submit = async (e: FormEvent) => {
@@ -73,6 +78,13 @@ export function LoginPage() {
       navigate(next, { replace: true })
     } else {
       const err = await signIn(email.trim(), password)
+      if (err === NOT_CONFIRMED) {
+        // signed up but never typed the code: send a fresh one and ask for it
+        await resendConfirmation(email.trim())
+        setBusy(false)
+        switchTo('confirm')
+        return setNote('We sent you a new code.')
+      }
       setBusy(false)
       if (err) return setError(err)
       navigate(next, { replace: true })
@@ -83,7 +95,24 @@ export function LoginPage() {
     setBusy(true)
     const err = await resendConfirmation(email.trim())
     setBusy(false)
-    setNote(err ?? 'Sent again. Check your inbox and spam.')
+    setCode('')
+    setCodeBad(false)
+    setError('')
+    setNote(err ?? 'New code sent. Check your inbox and spam.')
+  }
+
+  const confirmCode = async (value: string) => {
+    setBusy(true)
+    setError('')
+    setNote('')
+    const err = await verifySignupCode(email.trim(), value)
+    setBusy(false)
+    if (err) {
+      setCodeBad(true)
+      setCode('')
+      return setError(err)
+    }
+    navigate(next, { replace: true })
   }
 
   return (
@@ -176,7 +205,56 @@ export function LoginPage() {
             </>
           )}
 
-          {(mode === 'confirm' || mode === 'reset-sent') && (
+          {mode === 'confirm' && (
+            <div className="text-center">
+              <motion.div
+                initial={{ scale: 0.6, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', damping: 14 }}
+                className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"
+              >
+                <MailCheck size={28} />
+              </motion.div>
+              <h1 className="mt-6 font-display text-4xl tracking-tight">Enter your code</h1>
+              <p className="mt-3 text-sm text-muted">
+                We sent a 6-digit code to <span className="font-semibold text-ink">{email}</span>. Check spam if it’s not there.
+              </p>
+              <div className="mt-8">
+                <CodeInput
+                  value={code}
+                  onChange={(v) => {
+                    setCode(v)
+                    if (codeBad) setCodeBad(false)
+                  }}
+                  onComplete={confirmCode}
+                  disabled={busy}
+                  invalid={codeBad}
+                />
+              </div>
+              <AnimatePresence>
+                {error && (
+                  <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} role="alert" className="mt-4 text-sm text-brand-700">
+                    {error}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+              <Button size="lg" className="mt-6 w-full" onClick={() => confirmCode(code)} disabled={busy || code.length < 6}>
+                {busy ? 'Checking…' : 'Confirm'}
+              </Button>
+              <p className="mt-4 text-sm text-muted">
+                No code?{' '}
+                <button onClick={resend} disabled={busy} className="cursor-pointer font-semibold text-brand-700 hover:underline disabled:opacity-50">
+                  Send a new one
+                </button>
+              </p>
+              {note && <p className="mt-2 text-sm text-muted">{note}</p>}
+              <button onClick={() => switchTo('signin')} className="mt-6 block w-full cursor-pointer text-sm font-semibold text-brand-700 hover:underline">
+                Back to sign in
+              </button>
+            </div>
+          )}
+
+          {mode === 'reset-sent' && (
             <div className="text-center">
               <motion.div
                 initial={{ scale: 0.6, opacity: 0 }}
@@ -188,14 +266,9 @@ export function LoginPage() {
               </motion.div>
               <h1 className="mt-6 font-display text-4xl tracking-tight">Check your email</h1>
               <p className="mt-3 text-sm text-muted">
-                {mode === 'confirm' ? 'We sent a confirmation link to ' : 'We sent a password reset link to '}
+                We sent a password reset link to{' '}
                 <span className="font-semibold text-ink">{email}</span>. Open it on this device. Check spam if it’s not there.
               </p>
-              {mode === 'confirm' && (
-                <Button variant="secondary" className="mt-6" onClick={resend} disabled={busy}>
-                  Send it again
-                </Button>
-              )}
               {note && <p className="mt-3 text-sm text-muted">{note}</p>}
               <button onClick={() => switchTo('signin')} className="mt-6 block w-full cursor-pointer text-sm font-semibold text-brand-700 hover:underline">
                 Back to sign in

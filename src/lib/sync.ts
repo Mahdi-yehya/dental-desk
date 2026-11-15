@@ -226,12 +226,16 @@ export function initSync() {
 
 /* ---------- accounts ---------- */
 
+/** Signing in before typing the email code: the login page then asks for the code. */
+export const NOT_CONFIRMED = 'Confirm your email first: enter the code we sent you.'
+
 /** Supabase's messages, in words a student understands. */
 export function friendlyError(e: AuthError | Error | null | undefined): string | undefined {
   if (!e) return undefined
   const m = e.message.toLowerCase()
   if (m.includes('invalid login credentials')) return 'Wrong email or password.'
-  if (m.includes('email not confirmed')) return 'Confirm your email first: open the link we sent you.'
+  if (m.includes('email not confirmed')) return NOT_CONFIRMED
+  if (m.includes('token has expired') || m.includes('otp') || m.includes('token is invalid') || m.includes('invalid token')) return 'That code is wrong or has expired. Check the latest email, or send a new code.'
   if (m.includes('already registered') || m.includes('already been registered')) return 'An account with this email already exists. Sign in instead.'
   if (m.includes('password should be') || m.includes('weak')) return 'Choose a longer password: at least 8 characters.'
   if (m.includes('rate limit') || m.includes('security purposes') || m.includes('too many')) return 'Too many tries. Wait a minute and try again.'
@@ -253,6 +257,13 @@ export async function signUp(name: string, email: string, password: string): Pro
   // Supabase hides whether an email is taken; an empty identities list means it is
   if (data.user && data.user.identities?.length === 0) return { error: 'An account with this email already exists. Sign in instead.' }
   return { needsConfirm: !data.session }
+}
+
+/** The 6-digit code from the sign-up email. Signs the student in when it's right. */
+export async function verifySignupCode(email: string, code: string) {
+  if (!supabase) return notConfigured
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'signup' })
+  return friendlyError(error)
 }
 
 export async function signIn(email: string, password: string) {
