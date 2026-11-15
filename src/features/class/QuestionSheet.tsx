@@ -10,7 +10,6 @@ import { classText } from '../../data/classShare'
 import { showToast } from '../../lib/toast'
 import { useProfile } from '../profile/store'
 import { addQuestion, updateQuestion, type SharedQuestion } from './api'
-import { refreshPending } from './admin'
 
 type Kind = 'mcq' | 'written'
 const LETTERS = 'ABCDE'
@@ -75,8 +74,7 @@ export function QuestionSheet({ open, onClose, code, courseName, question, onSav
     try {
       if (question) await updateQuestion(question.id, input)
       else await addQuestion(input)
-      refreshPending()
-      showToast(question ? 'Question saved' : 'Sent for approval')
+      showToast(question ? 'Question saved' : 'Shared with your class')
       onSaved()
       onClose()
     } catch {
@@ -158,10 +156,10 @@ export function QuestionSheet({ open, onClose, code, courseName, question, onSav
           </span>
         </label>
 
-        {!question && <p className="text-xs text-muted">{classText.share.review}</p>}
+        {!question && <p className="text-xs text-muted">{classText.share.live}</p>}
         {error && <p className="text-sm font-semibold text-ink">{error}</p>}
         <Button type="submit" className="w-full" icon={<Send size={16} />} disabled={busy || !text.trim()}>
-          {busy ? 'Sending…' : question ? 'Save' : classText.questions.send}
+          {busy ? 'Sharing…' : question ? 'Save' : classText.questions.send}
         </Button>
       </form>
     </Modal>

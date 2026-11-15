@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Bookmark, Check, Clock, Layers, Search, Trash2, Users } from 'lucide-react'
+import { Bookmark, Check, Layers, Search, Trash2, Users } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Input } from '../../components/ui/Field'
@@ -20,7 +20,7 @@ import { savedCopy } from './payload'
 
 const by = (d: Pick<SharedDeckRow, 'author_name'>) => d.author_name ?? 'A classmate'
 
-/** The class library of decks: approved decks from everyone, plus your own shares and their status. */
+/** The class library: every deck students have shared. */
 export function ClassDecks() {
   return (
     <ClassGate>
@@ -47,7 +47,6 @@ function Library() {
   }
   useEffect(load, [])
 
-  // what the class sees, plus your own shares (with their status); others' pending ones are for the review page
   const visible = useMemo(() => (rows ?? []).filter((r) => r.status === 'approved' || r.owner_id === userId), [rows, userId])
   const myCodes = new Set(courseOptions(semesters).mine.map((c) => c.code))
   const codes = [...new Set(visible.map((r) => r.course_code))].sort((a, b) => Number(myCodes.has(b)) - Number(myCodes.has(a)) || a.localeCompare(b))
@@ -119,9 +118,9 @@ function Library() {
                       <span className="font-display text-3xl text-brand-600">{r.card_count}</span> cards
                     </span>
                     <span className="flex items-center gap-1 font-semibold">
-                      {mine && r.status !== 'approved' ? (
+                      {mine ? (
                         <>
-                          <Clock size={13} /> {r.status === 'pending' ? 'Waiting for approval' : 'Not approved'}
+                          <Bookmark size={13} /> {r.saves}
                         </>
                       ) : saved ? (
                         <>

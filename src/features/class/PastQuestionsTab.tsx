@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronDown, Clock, FileQuestion, Pencil, Plus, Settings2, Trash2, X } from 'lucide-react'
+import { Check, ChevronDown, FileQuestion, Pencil, Plus, Settings2, Trash2, X } from 'lucide-react'
 import { Button, IconButton } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Modal } from '../../components/ui/Modal'
@@ -56,7 +56,6 @@ function Questions({ code, courseName }: { code: string; courseName: string }) {
   }
   useEffect(load, [code])
 
-  // the class sees approved ones; your own show with their status
   const shown = (items ?? []).filter((q) => q.status === 'approved' || q.owner_id === userId)
 
   const remove = async () => {
@@ -171,12 +170,6 @@ export function QuestionCard({
           <p className="font-semibold whitespace-pre-line">{q.question}</p>
           <p className="mt-1 text-xs text-muted">
             by {mine ? 'you' : (q.author_name ?? 'A classmate')}
-            {mine && q.status !== 'approved' && (
-              <span className="ml-2 inline-flex items-center gap-1 font-semibold text-brand-700">
-                <Clock size={12} />
-                {q.status === 'pending' ? classText.share.pending : `${classText.share.rejected}${q.review_note ? `: “${q.review_note}”` : ''}`}
-              </span>
-            )}
           </p>
         </div>
         {(mine || canRemove) && (

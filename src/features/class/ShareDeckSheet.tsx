@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Send } from 'lucide-react'
+import { Share2 } from 'lucide-react'
 import { Modal } from '../../components/ui/Modal'
 import { Button } from '../../components/ui/Button'
 import { Label, Select } from '../../components/ui/Field'
@@ -11,9 +11,8 @@ import { useCards, useDecks, type Deck } from '../flashcards/store'
 import { shareDeck } from './api'
 import { courseOptions, courseTitle, guessCode } from './courses'
 import { deckPayload, fingerprint } from './payload'
-import { refreshPending } from './admin'
 
-/** First share of a deck: pick its course, choose whether your name shows, send for approval. */
+/** First share of a deck: pick its course, choose whether your name shows, share. */
 export function ShareDeckSheet({ deck, open, onClose }: { deck: Deck; open: boolean; onClose: () => void }) {
   const [semesters] = useSemesters()
   const [cards] = useCards()
@@ -41,8 +40,7 @@ export function ShareDeckSheet({ deck, open, onClose }: { deck: Deck; open: bool
         cards: payload,
       })
       setDecks((ds) => ds.map((d) => (d.id === deck.id ? { ...d, shared: { id, courseCode: code, fingerprint: fingerprint(deck.name, payload) } } : d)))
-      refreshPending()
-      showToast('Sent for approval')
+      showToast('Shared with your class')
       onClose()
     } catch {
       setError(classText.failed)
@@ -88,11 +86,11 @@ export function ShareDeckSheet({ deck, open, onClose }: { deck: Deck; open: bool
         </label>
 
         <p className="text-xs text-muted">
-          {payload.length} card{payload.length === 1 ? '' : 's'} · {classText.share.review}
+          {payload.length} card{payload.length === 1 ? '' : 's'} · {classText.share.live}
         </p>
         {error && <p className="text-sm font-semibold text-ink">{error}</p>}
-        <Button type="submit" className="w-full" icon={<Send size={16} />} disabled={!code || !payload.length || busy}>
-          {busy ? 'Sending…' : classText.share.send}
+        <Button type="submit" className="w-full" icon={<Share2 size={16} />} disabled={!code || !payload.length || busy}>
+          {busy ? 'Sharing…' : classText.share.send}
         </Button>
       </form>
     </Modal>

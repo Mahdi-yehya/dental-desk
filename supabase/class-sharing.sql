@@ -1,8 +1,8 @@
 -- Class sharing: flashcard decks and past questions students share by course code.
--- Everything shared waits for the admin's approval before classmates can see it.
+-- Shares go live for every signed-in student straight away; the admin can remove anything.
 -- Run after schema.sql. Safe to run again.
 
--- Admins: who can approve. Nobody can read or change this table from the app.
+-- Admins: who can remove anyone's shares. Nobody can read or change this table from the app.
 create table if not exists public.admins (
   user_id uuid primary key references auth.users (id) on delete cascade
 );
@@ -42,7 +42,7 @@ create table if not exists public.shared_decks (
   card_count int generated always as (jsonb_array_length(cards)) stored,
   -- goes up each time the cards or title change, so savers can be offered the update
   version int not null default 1,
-  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  status text not null default 'approved' check (status in ('pending', 'approved', 'rejected')),
   review_note text check (char_length(review_note) <= 300),
   saves int not null default 0,
   created_at timestamptz not null default now(),
@@ -65,7 +65,7 @@ create table if not exists public.shared_questions (
   correct int,
   -- the answer, or the explanation for a multiple-choice question
   answer text check (char_length(answer) <= 4000),
-  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  status text not null default 'approved' check (status in ('pending', 'approved', 'rejected')),
   review_note text check (char_length(review_note) <= 300),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -92,17 +92,14 @@ create table if not exists public.deck_saves (
 create index if not exists deck_saves_user on public.deck_saves (user_id);
 alter table public.deck_saves enable row level security;
 
--- Guard: students can't approve their own work or fake save counts.
--- New items always start as pending. Edits to an approved item stay live (the admin's choice);
--- editing a rejected item sends it back for review. Only the admin changes the status.
+-- Guard: new shares go live at once (status 'approved'); nobody can fake save counts,
+-- change an item's owner, or change its status from the app.
 -- Server-side code (the save counter, the dashboard) isn't the "authenticated" role and skips this.
 create or replace function public.guard_shared()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
-declare
-  admin boolean := public.is_admin();
 begin
   if current_user <> 'authenticated' then
     return new;
@@ -110,9 +107,9 @@ begin
 
   if tg_op = 'INSERT' then
     new.owner_id := auth.uid();
-    new.status := 'pending';
+    new.status := 'approved';
     new.review_note := null;
-    new.approved_at := null;
+    new.approved_at := now();
     new.created_at := now();
     if tg_table_name = 'shared_decks' then
       new.version := 1;
@@ -121,22 +118,9 @@ begin
   else
     new.owner_id := old.owner_id;
     new.created_at := old.created_at;
-    if not admin then
-      if old.status = 'rejected' then
-        new.status := 'pending';
-        new.review_note := null;
-      else
-        new.status := old.status;
-        new.review_note := old.review_note;
-      end if;
-    end if;
-    if new.status = 'approved' and old.status <> 'approved' then
-      new.approved_at := now();
-    elsif new.status <> 'approved' then
-      new.approved_at := null;
-    else
-      new.approved_at := old.approved_at;
-    end if;
+    new.status := old.status;
+    new.review_note := old.review_note;
+    new.approved_at := old.approved_at;
     if tg_table_name = 'shared_decks' then
       new.saves := old.saves;
       new.source_deck_id := old.source_deck_id;
@@ -174,7 +158,7 @@ drop trigger if exists count_deck_save on public.deck_saves;
 create trigger count_deck_save after insert on public.deck_saves
   for each row execute function public.count_deck_save();
 
--- Policies. Signed-in students see approved items and their own; the admin sees everything.
+-- Policies. Signed-in students see every share; authors change their own; the admin can remove any.
 drop policy if exists "Shared decks: read" on public.shared_decks;
 create policy "Shared decks: read" on public.shared_decks for select to authenticated
   using (status = 'approved' or owner_id = (select auth.uid()) or (select public.is_admin()));

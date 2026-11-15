@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Clock, RefreshCw, Share2, Users, X } from 'lucide-react'
+import { Check, RefreshCw, Share2, Users } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { classText } from '../../data/classShare'
@@ -29,7 +29,7 @@ function Bar({ icon, children, action }: { icon: ReactNode; children: ReactNode;
   )
 }
 
-/** On a deck's page: share it, see its approval status, send edits, or take a classmate's update. */
+/** On a deck's page: share it, see how many saved it, send edits, or take a classmate's update. */
 export function DeckShareBar({ deck }: { deck: Deck }) {
   const { ready } = useClassReady()
   const [cards] = useCards()
@@ -64,7 +64,7 @@ function AuthorBar({ deck }: { deck: Deck }) {
   const shared = deck.shared!
   const [cards] = useCards()
   const [, setDecks] = useDecks()
-  const [row, setRow] = useState<Pick<SharedDeckRow, 'status' | 'review_note' | 'saves' | 'version'> | null>()
+  const [row, setRow] = useState<Pick<SharedDeckRow, 'saves' | 'version'> | null>()
   const [busy, setBusy] = useState(false)
   const [confirmStop, setConfirmStop] = useState(false)
   const payload = deckPayload(deck.id, cards)
@@ -95,7 +95,7 @@ function AuthorBar({ deck }: { deck: Deck }) {
       await updateSharedDeck(shared.id, { title: deck.name.slice(0, 80), cards: payload })
       setDecks((ds) => ds.map((d) => (d.id === deck.id ? { ...d, shared: { ...shared, fingerprint: fingerprint(deck.name, payload) } } : d)))
       setRow(await deckStatus(shared.id))
-      showToast(row?.status === 'approved' ? 'Your class has the new version' : 'Edits sent')
+      showToast('Your class has the new version')
     } catch {
       showToast(classText.failed)
     } finally {
@@ -115,14 +115,11 @@ function AuthorBar({ deck }: { deck: Deck }) {
   }
 
   if (row === undefined) return null
-  const status = row?.status
-  const icon = status === 'approved' ? <Check size={16} /> : status === 'rejected' ? <X size={16} /> : <Clock size={16} />
-  const label = status === 'approved' ? classText.share.approved : status === 'rejected' ? classText.share.rejected : classText.share.pending
 
   return (
     <>
       <Bar
-        icon={icon}
+        icon={<Check size={16} />}
         action={
           <div className="flex gap-1.5">
             {edited && payload.length > 0 && (
@@ -137,13 +134,11 @@ function AuthorBar({ deck }: { deck: Deck }) {
         }
       >
         <p className="font-semibold">
-          {label}
+          {classText.share.shared}
           <span className="ml-2 font-mono text-xs font-semibold text-muted">{shared.courseCode}</span>
         </p>
         <p className="text-xs text-muted">
-          {status === 'approved' && `${row?.saves ?? 0} classmate${row?.saves === 1 ? '' : 's'} saved it`}
-          {status === 'pending' && classText.share.review}
-          {status === 'rejected' && (row?.review_note ? `“${row.review_note}” · Edit and share again to resend.` : 'Edit and share again to resend.')}
+          {`${row?.saves ?? 0} classmate${row?.saves === 1 ? '' : 's'} saved it`}
           {edited && ` · ${classText.share.edited}`}
         </p>
       </Bar>

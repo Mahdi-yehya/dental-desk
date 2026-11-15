@@ -3,8 +3,8 @@ import type { SharedCard } from './payload'
 
 /**
  * The class library on Supabase: shared decks and past questions, by course code.
- * The database decides who sees what: classmates only get approved items, authors also
- * see their own, and the admin sees everything (see supabase/class-sharing.sql).
+ * Shares go live for every signed-in student at once. Authors change their own;
+ * the admin can remove anyone's (see supabase/class-sharing.sql).
  */
 export type ShareStatus = 'pending' | 'approved' | 'rejected'
 
@@ -59,7 +59,7 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 
 const DECK_LIST = 'id, owner_id, author_name, course_code, course_name, title, card_count, version, status, review_note, saves, created_at, updated_at'
 
-/** Approved decks (and the student's own), most saved first. */
+/** Every shared deck, most saved first. */
 export async function listDecks(): Promise<SharedDeckRow[]> {
   const res = await db().from('shared_decks').select(DECK_LIST).order('saves', { ascending: false }).order('updated_at', { ascending: false }).limit(300)
   return check(res) as SharedDeckRow[]
@@ -70,9 +70,9 @@ export async function getDeck(id: string): Promise<SharedDeck | null> {
   return check(res) as SharedDeck | null
 }
 
-/** Just the status and version, for a deck page's banner. */
-export async function deckStatus(id: string): Promise<Pick<SharedDeckRow, 'id' | 'status' | 'review_note' | 'saves' | 'version'> | null> {
-  const res = await db().from('shared_decks').select('id, status, review_note, saves, version').eq('id', id).maybeSingle()
+/** Just the save count and version, for a deck page's banner. */
+export async function deckStatus(id: string): Promise<Pick<SharedDeckRow, 'id' | 'saves' | 'version'> | null> {
+  const res = await db().from('shared_decks').select('id, saves, version').eq('id', id).maybeSingle()
   return check(res)
 }
 
@@ -84,7 +84,7 @@ export interface DeckShare {
   cards: SharedCard[]
 }
 
-/** Shares a deck for the first time; it starts as waiting for approval. */
+/** Shares a deck for the first time. */
 export async function shareDeck(sourceDeckId: string, share: DeckShare): Promise<string> {
   const res = await db()
     .from('shared_decks')
@@ -94,7 +94,7 @@ export async function shareDeck(sourceDeckId: string, share: DeckShare): Promise
   return (check(res) as { id: string }).id
 }
 
-/** Sends the author's edits. Approved decks stay live; savers are offered the update. */
+/** Sends the author's edits; savers are offered the update. */
 export async function updateSharedDeck(id: string, share: Pick<DeckShare, 'title' | 'cards'>) {
   check(await db().from('shared_decks').update(share).eq('id', id))
 }
@@ -136,25 +136,4 @@ export async function checkAdmin(): Promise<boolean> {
   if (!supabase) return false
   const res = await supabase.rpc('is_admin')
   return !res.error && res.data === true
-}
-
-export async function pendingCount(): Promise<number> {
-  const [d, q] = await Promise.all([
-    db().from('shared_decks').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-    db().from('shared_questions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-  ])
-  if (d.error || q.error) throw new Error((d.error ?? q.error)!.message)
-  return (d.count ?? 0) + (q.count ?? 0)
-}
-
-export async function listPending(): Promise<{ decks: SharedDeck[]; questions: SharedQuestion[] }> {
-  const [d, q] = await Promise.all([
-    db().from('shared_decks').select(`${DECK_LIST}, cards`).eq('status', 'pending').order('updated_at'),
-    db().from('shared_questions').select(QUESTION_COLS).eq('status', 'pending').order('created_at'),
-  ])
-  return { decks: check(d) as SharedDeck[], questions: check(q) as SharedQuestion[] }
-}
-
-export async function review(table: 'shared_decks' | 'shared_questions', id: string, status: 'approved' | 'rejected', note?: string) {
-  check(await db().from(table).update({ status, review_note: status === 'rejected' ? note?.trim() || null : null }).eq('id', id))
 }

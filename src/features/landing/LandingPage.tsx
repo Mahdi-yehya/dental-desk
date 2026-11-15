@@ -67,7 +67,7 @@ export function LandingPage() {
   const signedIn = account.status === 'off' || !!account.userId
   const cta = signedIn ? (setupDone ? 'Open my desk' : 'Continue setup') : 'Create account'
   const ctaTo = signedIn ? '/today' : '/login?mode=signup'
-  const quickLinks = nav.filter((n) => n.to !== '/today' && n.to !== '/settings' && !n.adminOnly)
+  const quickLinks = nav.filter((n) => n.to !== '/today' && n.to !== '/settings')
 
   return (
     <div className="relative flex h-dvh min-h-[620px] flex-col overflow-hidden bg-paper">

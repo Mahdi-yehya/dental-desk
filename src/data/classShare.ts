@@ -1,9 +1,9 @@
-/** Words for the class-sharing features: shared decks, past questions, and the admin review. */
+/** Words for the class-sharing features: shared decks and past questions. */
 export const classText = {
   tabs: { mine: 'My decks', class: 'Class decks' },
   decks: {
     emptyTitle: 'No class decks yet',
-    emptyHint: 'Share one of your decks and it shows up here for everyone once it’s approved.',
+    emptyHint: 'Share one of your decks and it shows up here for everyone.',
     search: 'Search decks',
     save: 'Save to my decks',
     saved: 'Saved',
@@ -14,14 +14,12 @@ export const classText = {
     button: 'Share with class',
     title: 'Share with your class',
     hint: 'Classmates get a copy of the cards. Your study progress stays private.',
-    review: 'It appears for everyone once it’s approved.',
+    live: 'Everyone in the app can see it right away.',
     anonymous: 'Share without my name',
-    send: 'Send for approval',
+    send: 'Share',
     update: 'Share my edits',
     stop: 'Stop sharing',
-    pending: 'Waiting for approval',
-    approved: 'Shared with the class',
-    rejected: 'Not approved',
+    shared: 'Shared with the class',
     edited: 'You’ve edited this deck since sharing.',
   },
   update: {
@@ -41,14 +39,7 @@ export const classText = {
     hideAnswer: 'Hide answer',
     noAnswer: 'No answer added yet.',
     pickCorrect: 'Tap the circle next to the right answer.',
-    send: 'Send for approval',
-  },
-  review: {
-    title: 'Waiting for you',
-    empty: 'Nothing to review. New shares will show up here.',
-    approve: 'Approve',
-    reject: 'Reject',
-    noteLabel: 'Note to the student (optional)',
+    send: 'Share question',
   },
   offline: 'Class sharing needs an internet connection.',
   signedOut: 'Sign in to see what your class has shared.',

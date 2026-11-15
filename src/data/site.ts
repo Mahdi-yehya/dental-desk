@@ -10,7 +10,7 @@ export const site = {
   contactEmail: 'mahdiyehya234@gmail.com',
 }
 
-export type NavIcon = 'today' | 'flashcards' | 'exams' | 'grades' | 'planner' | 'settings' | 'review'
+export type NavIcon = 'today' | 'flashcards' | 'exams' | 'grades' | 'planner' | 'settings'
 
 export interface NavItem {
   to: string
@@ -20,8 +20,6 @@ export interface NavItem {
   mobile: boolean
   /** the raised button in the middle of the mobile bar */
   featured?: boolean
-  /** only the admin sees it (with a count of what's waiting) */
-  adminOnly?: boolean
 }
 
 export const nav: NavItem[] = [
@@ -30,6 +28,5 @@ export const nav: NavItem[] = [
   { to: '/flashcards', label: 'Flashcards', icon: 'flashcards', mobile: true },
   { to: '/exams', label: 'Exams & focus', icon: 'exams', mobile: true },
   { to: '/planner', label: 'Planner', icon: 'planner', mobile: true },
-  { to: '/review', label: 'Review', icon: 'review', mobile: false, adminOnly: true },
   { to: '/settings', label: 'Settings', icon: 'settings', mobile: false },
 ]

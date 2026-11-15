@@ -31,7 +31,7 @@ export const privacy = {
       title: 'Who can see it',
       points: [
         'Only you. The database checks every request and only ever returns your own data to your own account. Other students can’t see anything of yours, including your files.',
-        'The one exception is what you choose to share with your class (a deck or a past question). Mahdi Yehya reviews it first; once approved, every signed-in student can see it, with your name unless you shared without it. Classmates can save a copy of a shared deck. Stop sharing or delete it any time; copies already saved stay with those students.',
+        'The one exception is what you choose to share with your class (a deck or a past question). Every signed-in student can see it straight away, with your name unless you shared without it. Mahdi Yehya can remove anything shared that breaks the rules. Classmates can save a copy of a shared deck. Stop sharing or delete it any time; copies already saved stay with those students.',
         'Mahdi Yehya, who runs the app, has administrator access to the database to keep it working. We don’t look through your content, and we never share it.',
         'The grades assistant runs entirely on your device. Your marks are not sent to any AI service.',
         'Reminders are sent by our server using your exam dates and how many flashcards are due. Your phone’s notification service (Apple or Google) delivers them.',
