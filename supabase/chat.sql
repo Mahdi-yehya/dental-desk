@@ -5,7 +5,7 @@
 --
 -- Anonymity: who wrote what is kept in separate owner tables that only the author (and the admin) can read,
 -- so classmates can't link an anonymous post to its author, not even through ids.
--- Needs schema.sql and class-sharing.sql (for public.admins / public.is_admin()). Safe to run again.
+-- Needs schema.sql and admin.sql (for public.is_admin()). Safe to run again.
 
 -- ---------- photos ----------
 -- Public bucket with unguessable file names at the top level (no user ids in paths).
