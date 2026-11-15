@@ -2,15 +2,20 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Moon, Sun } from 'lucide-react'
 import { useIsDark, useThemeSetting } from '../../hooks/useTheme'
 import { cn } from '../ui/cn'
+import { venom } from '../../lib/venom'
 
-/** Sun/moon switch, always at the top right. Follows the phone's setting until tapped. */
+/** Sun/moon switch, always at the top right. Follows the phone’s setting until tapped; tapping it floods the screen with the new theme. */
 export function ThemeToggle({ className }: { className?: string }) {
   const dark = useIsDark()
   const [, setTheme] = useThemeSetting()
   const label = dark ? 'Switch to light mode' : 'Switch to dark mode'
   return (
     <button
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      onClick={(e) => {
+        // the goo bursts out of the button itself
+        const r = e.currentTarget.getBoundingClientRect()
+        venom(r.left + r.width / 2, r.top + r.height / 2, !dark, () => setTheme(dark ? 'light' : 'dark'))
+      }}
       aria-label={label}
       title={label}
       className={cn(

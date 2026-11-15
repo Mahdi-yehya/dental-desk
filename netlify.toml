@@ -3,8 +3,7 @@
 # Netlify → Site configuration → Environment variables, not here.
 [build]
   command = "npm run build"
-  # the Cloudflare setup builds here (the app is moving to Cloudflare; Netlify stays up until then)
-  publish = ".cloudflare/output/v0/workers/default/assets"
+  publish = "dist"
 
 [build.environment]
   NODE_VERSION = "24"

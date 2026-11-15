@@ -4,8 +4,6 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { site } from './src/data/site.ts'
 
-import { cloudflare } from "@cloudflare/vite-plugin";
-
 export default defineConfig({
   plugins: [
     react(),
@@ -49,6 +47,5 @@ export default defineConfig({
         ],
       },
     }),
-    cloudflare()
   ],
 })
