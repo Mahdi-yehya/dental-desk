@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Instagram story, 1080×1920. One message: the number you need on the final.
+  Instagram story, 1080×1920: the launch announcement.
   Rebuild the PNG with:  npm run story
   Instagram covers about 250px at the top and bottom, so everything important sits between.
   The empty space under "Tap the link" is where the link sticker goes.
@@ -12,47 +12,41 @@
 <style>
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1080px; height: 1920px; overflow: hidden; }
-  body { background: #f7f3ec; color: #2b2723; font-family: Manrope, system-ui, sans-serif; position: relative; padding: 250px 90px 0; }
-  .mark { display: flex; align-items: center; gap: 18px; }
-  .logo { width: 72px; height: 72px; border-radius: 21px; background: #2b2723; display: grid; place-items: center; }
-  .name { font-family: Fraunces, Georgia, serif; font-size: 40px; font-weight: 500; }
-  h1 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 132px; line-height: .95; letter-spacing: -.035em; margin-top: 90px; }
-  h1 span { color: #9a9188; }
-  .card { margin-top: 80px; background: #fffdf8; border: 2px solid #e7dfd2; border-radius: 48px; padding: 50px 56px 46px; box-shadow: 0 40px 70px -40px rgb(43 39 35 / .45); }
-  .top { display: flex; justify-content: space-between; align-items: center; font-size: 28px; font-weight: 700; color: #6f675f; }
-  .top b { color: #2b2723; font-size: 32px; }
-  .badge { background: #ece5d8; color: #4e463c; border-radius: 12px; padding: 6px 14px; font-size: 24px; font-weight: 800; }
-  .need { display: flex; align-items: baseline; gap: 18px; margin-top: 34px; }
-  .need .n { font-family: Manrope, system-ui, sans-serif; font-weight: 800; font-size: 240px; line-height: .8; letter-spacing: -.05em; }
-  .need .of { font-family: Manrope, system-ui, sans-serif; font-weight: 700; font-size: 84px; color: #9a9188; letter-spacing: -.02em; }
-  .label { margin-top: 26px; font-size: 32px; font-weight: 700; }
-  .label span { color: #6f675f; font-weight: 600; }
-  .cta { position: absolute; left: 0; right: 0; bottom: 0; height: 600px; background: #2b2723; color: #f7f3ec; border-radius: 60px 60px 0 0; padding: 64px 90px 0; }
-  .cta h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 84px; line-height: 1; letter-spacing: -.02em; display: flex; align-items: center; gap: 22px; }
-  .cta p { margin-top: 22px; font-size: 30px; font-weight: 600; color: #c9bfb1; }
+  body { background: #f7f3ec; color: #2b2723; font-family: Manrope, system-ui, sans-serif; position: relative; text-align: center; padding-top: 280px; }
+  .logo { width: 150px; height: 150px; border-radius: 44px; background: #2b2723; display: grid; place-items: center; margin: 0 auto; }
+  .new { display: inline-block; margin-top: 54px; border: 2.5px solid #2b2723; border-radius: 999px; padding: 12px 30px; font-size: 26px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 176px; line-height: .92; letter-spacing: -.035em; margin-top: 34px; }
+  .for { font-size: 40px; font-weight: 600; color: #6f675f; margin-top: 30px; line-height: 1.35; }
+  .for b { color: #2b2723; font-weight: 800; }
+  ul { list-style: none; padding: 0; margin: 74px 120px 0; text-align: left; }
+  li { display: flex; align-items: center; gap: 26px; padding: 26px 0; border-top: 2px solid #e7dfd2; font-size: 36px; font-weight: 700; }
+  li:last-child { border-bottom: 2px solid #e7dfd2; }
+  li i { flex: none; width: 64px; height: 64px; border-radius: 20px; background: #ece5d8; display: grid; place-items: center; }
+  .cta { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; background: #2b2723; color: #f7f3ec; border-radius: 60px 60px 0 0; padding-top: 58px; }
+  .cta h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 80px; line-height: 1; letter-spacing: -.02em; display: inline-flex; align-items: center; gap: 20px; }
+  .by span { text-transform: none; letter-spacing: .02em; color: #c9bfb1; }
+  .by { position: absolute; left: 0; right: 0; bottom: 268px; font-size: 26px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #9a9188; }
 </style>
 </head>
 <body>
-  <div class="mark">
-    <div class="logo">
-      <svg width="36" height="42" viewBox="14 6 72 108" fill="none"><path d="M20 30C20 12 38 8 50 16C62 8 80 12 80 30C80 48 74 58 72 72C70 90 66 108 60 108C54 108 54 86 50 80C46 86 46 108 40 108C34 108 30 90 28 72C26 58 20 48 20 30Z" stroke="#fffdf8" stroke-width="7" stroke-linejoin="round"/></svg>
-    </div>
-    <div class="name">Dental Desk</div>
+  <div class="logo">
+    <svg width="74" height="86" viewBox="14 6 72 108" fill="none"><path d="M20 30C20 12 38 8 50 16C62 8 80 12 80 30C80 48 74 58 72 72C70 90 66 108 60 108C54 108 54 86 50 80C46 86 46 108 40 108C34 108 30 90 28 72C26 58 20 48 20 30Z" stroke="#fffdf8" stroke-width="7" stroke-linejoin="round"/></svg>
   </div>
+  <div class="new">Now available · Free</div>
+  <h1>Dental Desk</h1>
+  <p class="for">The app made for<br /><b>BAU dentistry students</b></p>
 
-  <h1>What do you need <span>on the final?</span></h1>
-
-  <div class="card">
-    <div class="top"><b>Pharmacology</b><span>Now 85.7% <span class="badge">B+</span></span></div>
-    <div class="need"><span class="n">44</span><span class="of">/ 50</span></div>
-    <p class="label">for an A- on the final. <span>Worked out from your marks.</span></p>
-  </div>
+  <ul>
+    <li><i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2b2723" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg></i>Know what you need on the final</li>
+    <li><i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2b2723" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></i>Track your preclinic requirements</li>
+    <li><i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2b2723" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></i>Ask your class anything</li>
+  </ul>
 
   <section class="cta">
     <h2>Tap the link
-      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+      <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
     </h2>
-    <p>Free for dentistry students · thedentaldesk.app</p>
   </section>
+  <p class="by">Made by Mahdi · <span>thedentaldesk.app</span></p>
 </body>
 </html>
