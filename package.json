@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "deploy": "npm run build && npx --yes wrangler@4 deploy"
+    "deploy": "npm run build && npx --yes wrangler@4 deploy",
+    "og": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=8000 --screenshot=public/og.png scripts/og-image.html"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

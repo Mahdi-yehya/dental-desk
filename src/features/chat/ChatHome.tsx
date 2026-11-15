@@ -15,6 +15,7 @@ import { isUnread, timeAgo, titleOf } from './logic'
 import { useThreads } from './unread'
 import { useRooms } from './LiveRoom'
 import { RulesLink } from './ChatRules'
+import { InviteButton } from '../invite/InviteButton'
 
 /** Chat's front door: threads you're in, your courses, then every course. */
 export function ChatHome() {
@@ -26,6 +27,7 @@ export function ChatHome() {
         action={
           <div className="flex items-center gap-4">
             <RulesLink />
+            <InviteButton size="sm" variant="secondary" label="Invite" />
           </div>
         }
       />

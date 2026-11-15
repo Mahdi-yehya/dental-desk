@@ -18,6 +18,7 @@ import { PostComposer } from './PostComposer'
 import { LiveRoom, useRoomUnread } from './LiveRoom'
 import { useThreads } from './unread'
 import { MutedNotice, useMyMute } from './mute'
+import { InviteButton } from '../invite/InviteButton'
 
 type View = 'questions' | 'live'
 
@@ -131,11 +132,14 @@ function Board({ code, name }: { code: string; name: string }) {
             title={chatText.board.emptyTitle}
             hint={chatText.board.emptyHint}
             action={
-              mute ? undefined : (
-                <Button icon={<Plus size={16} />} onClick={() => setAsking(true)}>
-                  {chatText.board.ask}
-                </Button>
-              )
+              <div className="flex flex-wrap justify-center gap-2">
+                {!mute && (
+                  <Button icon={<Plus size={16} />} onClick={() => setAsking(true)}>
+                    {chatText.board.ask}
+                  </Button>
+                )}
+                <InviteButton variant="secondary" courseCode={code} label="Invite classmates" />
+              </div>
             }
           />
         )

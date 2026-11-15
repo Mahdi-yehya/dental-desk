@@ -10,7 +10,7 @@ export default defineConfig({
     // the app name comes from src/data/site.ts, so renaming the app is a one-line change
     {
       name: 'app-name',
-      transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', site.appName).replaceAll('%APP_SHORT%', site.shortName).replaceAll('%APP_TAGLINE%', site.tagline),
+      transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', site.appName).replaceAll('%APP_SHORT%', site.shortName).replaceAll('%APP_TAGLINE%', site.tagline).replaceAll('%APP_URL%', site.url).replaceAll('%SHARE_TITLE%', site.shareTitle),
     },
     tailwindcss(),
     // installable on phones: home-screen icon, full screen, works offline
@@ -38,6 +38,8 @@ export default defineConfig({
         // reminder notifications (see public/push-sw.js)
         importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,webmanifest}'],
+        // the link-preview picture is for other apps, not for offline use
+        globIgnores: ['og.png'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,

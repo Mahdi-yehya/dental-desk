@@ -13,12 +13,13 @@ import { todayKey } from '../../lib/dates'
 import { timer } from '../exams/store'
 import { useFocusSettings, useSubjects } from './store'
 import { InstallCard } from './InstallCard'
-import { site } from '../../data/site'
+import { invite, site } from '../../data/site'
 import { useProfile, YEARS } from '../profile/store'
 import { cn } from '../../components/ui/cn'
 import { AccountActions, AccountCard } from './AccountCard'
 import { RemindersCard } from './RemindersCard'
 import { FeedbackForm } from '../feedback/FeedbackForm'
+import { InviteButton } from '../invite/InviteButton'
 import { feedbackText } from '../../data/feedback'
 import { useSync } from '../../lib/sync'
 
@@ -102,6 +103,11 @@ export function SettingsPage() {
           <p className="mt-3 text-xs text-muted">Used for greetings. Only you see it.</p>
         </Card>
 
+        <Card>
+          <CardTitle>{invite.button}</CardTitle>
+          <p className="-mt-1 mb-4 text-sm text-muted">{invite.hint}</p>
+          <InviteButton />
+        </Card>
         <AccountCard />
         <RemindersCard />
         <Card id="feedback">

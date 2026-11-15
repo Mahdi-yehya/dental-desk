@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  The link-preview picture (WhatsApp, Instagram, iMessage…), 1200×630.
+  Rebuild public/og.png after changing it:  npm run og
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@500;600;700&display=block" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        background: #f7f3ec;
+        color: #2b2723;
+        font-family: Manrope, system-ui, sans-serif;
+        display: grid;
+        grid-template-columns: 1fr 470px;
+        gap: 56px;
+        align-items: center;
+        padding: 0 84px;
+      }
+      .mark { display: flex; align-items: center; gap: 18px; }
+      .logo { width: 76px; height: 76px; border-radius: 22px; background: #2b2723; display: grid; place-items: center; }
+      .name { font-family: Fraunces, Georgia, serif; font-size: 44px; font-weight: 500; letter-spacing: -0.01em; }
+      h1 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 78px; line-height: 1.02; letter-spacing: -0.025em; margin-top: 46px; }
+      h1 span { color: #8a8178; }
+      p.sub { margin-top: 26px; font-size: 25px; line-height: 1.4; color: #6f675f; max-width: 560px; }
+      .url { margin-top: 36px; font-size: 22px; font-weight: 700; letter-spacing: 0.01em; }
+      .stack { display: flex; flex-direction: column; gap: 18px; }
+      .card { background: #fffdf8; border: 1.5px solid #e7dfd2; border-radius: 34px; padding: 30px 32px; box-shadow: 0 24px 50px -30px rgb(43 39 35 / 0.35); }
+      .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+      .code { font-family: ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 600; color: #8a8178; }
+      .course { font-size: 24px; font-weight: 700; margin-top: 4px; }
+      .pct { font-family: Fraunces, Georgia, serif; font-size: 60px; line-height: 0.95; text-align: right; }
+      .badge { display: inline-block; margin-top: 8px; background: #2b2723; color: #f7f3ec; font-size: 15px; font-weight: 700; border-radius: 8px; padding: 3px 9px; }
+      .bar { display: flex; align-items: center; gap: 14px; margin-top: 24px; font-size: 16px; font-weight: 600; color: #6f675f; }
+      .track { flex: 1; height: 9px; border-radius: 9px; background: #ece4d6; overflow: hidden; }
+      .fill { width: 91%; height: 100%; background: #2b2723; border-radius: 9px; }
+      .need { display: flex; align-items: center; justify-content: space-between; }
+      .need .q { font-size: 18px; font-weight: 600; color: #6f675f; }
+      .need .a { font-family: Fraunces, Georgia, serif; font-size: 38px; }
+      .need .a small { font-family: Manrope, sans-serif; font-size: 17px; font-weight: 700; color: #6f675f; margin-left: 6px; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="mark">
+        <div class="logo">
+          <svg width="46" height="52" viewBox="14 6 72 108" fill="none">
+            <path d="M20 30C20 12 38 8 50 16C62 8 80 12 80 30C80 48 74 58 72 72C70 90 66 108 60 108C54 108 54 86 50 80C46 86 46 108 40 108C34 108 30 90 28 72C26 58 20 48 20 30Z" stroke="#f7f3ec" stroke-width="7" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="name">Dental Desk</div>
+      </div>
+      <h1>Know what you need <span>on the final.</span></h1>
+      <p class="sub">Grades, exam planning, requirements and a class chat for dentistry students.</p>
+      <p class="url">thedentaldesk.app</p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="code">PHRM224</div>
+            <div class="course">Pharmacology</div>
+          </div>
+          <div>
+            <div class="pct">85.7%</div>
+            <div style="text-align: right"><span class="badge">B+</span></div>
+          </div>
+        </div>
+        <div class="bar"><div class="track"><div class="fill"></div></div>0.3% to A-</div>
+      </div>
+      <div class="card need">
+        <div class="q">For an A- on the final</div>
+        <div class="a">44<small>/ 50</small></div>
+      </div>
+    </div>
+  </body>
+</html>
