@@ -5,3 +5,6 @@ dist
 _reference/
 .claude/settings.local.json
 .wrangler
+
+# demo video renders
+video/out

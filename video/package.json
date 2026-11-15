@@ -1,0 +1,17 @@
+{
+  "name": "dental-desk-video",
+  "private": true,
+  "description": "The Dental Desk demo video, built with Remotion. Separate from the app on purpose.",
+  "scripts": {
+    "studio": "remotion studio --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing",
+    "render": "remotion render src/index.ts DemoVideo out/dental-desk-demo.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing",
+    "render:vertical": "remotion render src/index.ts DemoVertical out/dental-desk-demo-vertical.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.543",
+    "@remotion/google-fonts": "4.0.543",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.543"
+  }
+}
