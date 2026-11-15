@@ -64,7 +64,7 @@ export function Problem({ length }: { length: number }) {
   const { fps } = useVideoConfig()
   const vertical = isVertical()
   const out = interpolate(frame, [length - 10, length], [1, 0], clamp)
-  const gather = spring({ frame: frame - 34, fps, config: { damping: 18, stiffness: 120 } })
+  const gather = spring({ frame: frame - 72, fps, config: { damping: 18, stiffness: 120 } })
   const chips = [
     { t: 'Marks in your notes app', x: vertical ? -180 : -520, y: vertical ? -330 : -210, r: -5 },
     { t: 'Requirements on paper', x: vertical ? 170 : 470, y: vertical ? -150 : -140, r: 4 },
@@ -373,9 +373,9 @@ export function ChatScene({ length }: { length: number }) {
   const frame = useCurrentFrame()
   const scale = phoneScale()
   const replies = [
-    { who: 'Nour', text: 'Yes! Dr. said slides 12 to 30.', at: 30 },
-    { who: 'Karim', text: 'Also the max doses of local anesthetics.', at: 58 },
-    { who: 'A classmate', text: 'Thank you, that saves me a whole night.', at: 86 },
+    { who: 'Nour', text: 'Yes! Dr. said slides 12 to 30.', at: 24 },
+    { who: 'Karim', text: 'Also the max doses of local anesthetics.', at: 46 },
+    { who: 'A classmate', text: 'Thank you, that saves me a whole night.', at: 68 },
   ]
   const phone = (
     <Phone scale={scale}>
@@ -434,6 +434,7 @@ export function EndCard() {
         thedentaldesk.app
       </div>
       <p style={{ fontSize: vertical ? 30 : 26, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: c.brand400, margin: '30px 0 0', opacity: fadeIn(frame, 30) }}>Try it free · for dentistry students</p>
+      <p style={{ position: 'absolute', bottom: vertical ? 70 : 34, fontSize: vertical ? 22 : 18, fontWeight: 600, color: c.brand400, opacity: fadeIn(frame, 30) * 0.8 }}>Audio: elevenlabs.io</p>
     </AbsoluteFill>
   )
 }
