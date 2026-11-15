@@ -18,6 +18,7 @@ import { courseDataKeys, dropCourseData, findCourse, removeCourseIn, updateCours
 import { CourseMarks } from './CourseMarks'
 import { NotesTab } from './NotesTab'
 import { RequirementsTab } from './RequirementsTab'
+import { PastQuestionsTab } from '../class/PastQuestionsTab'
 
 const isTab = (v: string | null): v is CourseTab => courseTabs.some((t) => t.value === v)
 
@@ -110,6 +111,7 @@ export function CoursePage() {
           )}
           {tab === 'notes' && <NotesTab courseId={course.id} />}
           {tab === 'requirements' && <RequirementsTab courseId={course.id} />}
+          {tab === 'questions' && <PastQuestionsTab course={course} onSettings={() => setSettings(true)} />}
         </motion.div>
       </AnimatePresence>
 

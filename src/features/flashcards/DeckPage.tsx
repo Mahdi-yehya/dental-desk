@@ -13,6 +13,7 @@ import { daysUntil, relativeDays } from '../../lib/dates'
 import { dueCards, makeCard, useCards, useDecks, type Flashcard } from './store'
 import { DeckForm } from './DeckForm'
 import { undoable } from '../../lib/toast'
+import { DeckShareBar } from '../class/DeckShareBar'
 
 export function DeckPage() {
   const { deckId } = useParams()
@@ -69,6 +70,8 @@ export function DeckPage() {
           </div>
         }
       />
+
+      <DeckShareBar deck={deck} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
         <Card className="h-fit lg:sticky lg:top-8">

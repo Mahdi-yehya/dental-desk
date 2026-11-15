@@ -152,6 +152,14 @@ export const studyPlan: PlanSemester[] = semesters.map((courses, i) => ({
 
 export const planFor = (year: number, term: number) => studyPlan.find((s) => s.year === year && s.term === term)
 
+/** Every course with an official code (the study plan, then the faculty electives), e.g. for sharing by course. */
+export const codedCourses = (): { code: string; title: string }[] => {
+  const seen = new Set<string>()
+  return [...studyPlan.flatMap((s) => s.courses), ...facultyElectives]
+    .filter((c): c is PlanCourse & { code: string } => !!c.code && !seen.has(c.code) && !!seen.add(c.code))
+    .map((c) => ({ code: c.code, title: c.title }))
+}
+
 /** The faculty electives a student can pick for a Faculty Elective slot. */
 export const facultyElectives: PlanCourse[] = [
   c('DENT501', 'Rotary Endodontics', 2),

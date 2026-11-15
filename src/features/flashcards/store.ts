@@ -9,11 +9,28 @@ export interface Deck {
   name: string
   subject?: string
   createdAt: number
+  /** the student shared this deck with the class */
+  shared?: {
+    id: string
+    courseCode: string
+    /** fingerprint of what was last sent, to spot edits not shared yet */
+    fingerprint: string
+  }
+  /** saved from a classmate's shared deck */
+  source?: {
+    id: string
+    /** the shared version this copy is up to date with */
+    version: number
+    author?: string
+    courseCode: string
+  }
 }
 
 export interface Flashcard {
   id: string
   deckId: string
+  /** the card's id in the shared deck it came from */
+  sourceId?: string
   front: string
   back: string
   srs: SrsState

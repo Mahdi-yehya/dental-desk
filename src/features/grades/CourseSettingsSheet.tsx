@@ -31,6 +31,18 @@ export function CourseSettingsSheet({ open, onClose, course, onSave, onDelete }:
           <Input value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="Course name" />
         </Label>
 
+        <Label label="Course code (for retakes and past questions)">
+          <Input
+            value={draft.code ?? ''}
+            onChange={(e) => set({ code: e.target.value.replace(/\s+/g, '').toUpperCase().slice(0, 8) || undefined })}
+            placeholder="e.g. DANT221"
+            className="font-mono uppercase"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+        </Label>
+
         <div>
           <p className="mb-1.5 text-xs font-semibold text-muted">Credits</p>
           <div className="flex items-center gap-3">

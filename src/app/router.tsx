@@ -15,6 +15,7 @@ import { CoursePage } from '../features/course/CoursePage'
 import { PlannerPage } from '../features/planner/PlannerPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { SetupPage } from '../features/setup/SetupPage'
+import { ReviewPage } from '../features/class/ReviewPage'
 
 export const router = createBrowserRouter([
   // public: the front page and the sign-in screens
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
           { path: '/grades', element: <GradesPage /> },
           { path: '/grades/:courseId', element: <CoursePage /> },
           { path: '/planner', element: <PlannerPage /> },
+          { path: '/review', element: <ReviewPage /> },
           { path: '/settings', element: <SettingsPage /> },
         ],
       },

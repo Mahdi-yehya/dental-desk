@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowUpRight, Layers, Plus, Sparkles } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -10,12 +10,20 @@ import { Reveal } from '../../components/ui/Reveal'
 import { uid } from '../../lib/id'
 import { dueCards, toothNumberingDeck, useCards, useDecks } from './store'
 import { DeckForm } from './DeckForm'
+import { Tabs } from '../../components/ui/Tabs'
+import { classText } from '../../data/classShare'
+import { classAvailable } from '../class/api'
+import { ClassDecks } from '../class/ClassDecks'
+
+type View = 'mine' | 'class'
 
 export function DecksPage() {
   const [decks, setDecks] = useDecks()
   const [cards, setCards] = useCards()
   const [creating, setCreating] = useState(false)
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const view: View = classAvailable() && params.get('view') === 'class' ? 'class' : 'mine'
   const totalDue = dueCards(cards).length
   const hasToothDeck = decks.some((d) => d.name === 'Tooth numbering')
 
@@ -42,7 +50,21 @@ export function DecksPage() {
         }
       />
 
-      {decks.length === 0 ? (
+      {classAvailable() && (
+        <Tabs<View>
+          value={view}
+          onChange={(v) => setParams(v === 'mine' ? {} : { view: v }, { replace: true })}
+          options={[
+            { value: 'mine', label: classText.tabs.mine },
+            { value: 'class', label: classText.tabs.class },
+          ]}
+          className="mb-6"
+        />
+      )}
+
+      {view === 'class' ? (
+        <ClassDecks />
+      ) : decks.length === 0 ? (
         <EmptyState
           icon={<Layers size={22} />}
           title="No decks yet"
