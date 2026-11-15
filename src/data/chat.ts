@@ -1,4 +1,4 @@
-/** Words and limits for Chat: the help board where students ask and answer, by course. */
+/** Words and limits for Chat: per course, a Questions board and a live chat room. */
 export const chatText = {
   title: 'Chat',
   home: {
@@ -10,28 +10,32 @@ export const chatText = {
     search: 'Find a course',
     quiet: 'No posts yet',
   },
+  tabs: { questions: 'Questions', live: 'Live chat' },
   board: {
     ask: 'Ask',
-    filters: { all: 'All', question: 'Questions', exam: 'Past exams' },
     search: 'Search this course',
     emptyTitle: 'Nothing here yet',
     emptyHint: 'Be the first to ask. Someone in your class probably wonders the same thing.',
     noMatch: 'No posts match.',
   },
-  kinds: { question: 'Question', exam: 'Past exam' },
   compose: {
     newTitle: 'New post',
     editTitle: 'Edit post',
     question: 'Your question',
     questionPlaceholder: 'e.g. How do I tell a 14 from a 15 on a model?',
-    exam: 'The exam question',
-    examPlaceholder: 'e.g. Which tooth has the longest root in the mouth?',
-    mcq: 'Multiple choice',
-    answer: 'Answer or explanation (optional)',
     anonymous: 'Post anonymously',
     anonymousHint: 'Classmates see “A classmate”.',
     post: 'Post',
     save: 'Save',
+  },
+  live: {
+    placeholder: 'Message',
+    empty: 'No messages yet. Say hi to your class.',
+    earlier: 'Earlier messages',
+    newBelow: 'New messages',
+    noName: 'Add your name in Settings first, so classmates know who’s talking.',
+    slow: 'You’re sending a lot. Wait a few seconds.',
+    names: 'Everyone sees your name here.',
   },
   reply: {
     placeholder: 'Write a reply',
@@ -76,5 +80,7 @@ export const chatRules = {
   /** the bucket's own limit is 3 MB */
   maxPhotoMB: 3,
   maxBody: 4000,
+  maxMessage: 2000,
   pageSize: 30,
+  messagePage: 50,
 }

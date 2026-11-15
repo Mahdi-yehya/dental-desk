@@ -1,4 +1,4 @@
-/** Pure helpers for Chat: unread threads, short times, titles. Tested in logic.test.ts. */
+/** Pure helpers for Chat: unread threads and rooms, short times, titles, message grouping. Tested in logic.test.ts. */
 
 /** postId → when the student last saw that thread (ISO). */
 export type SeenMap = Record<string, string>
@@ -38,10 +38,36 @@ export function titleOf(body: string, max = 110) {
   return t.length > max ? `${t.slice(0, max - 1)}…` : t
 }
 
-/** Empty options are dropped and the right answer moves with them. undefined when it isn't a valid question. */
-export function cleanMcq(options: string[], correct: number | undefined): { options: string[]; correct: number } | undefined {
-  const filled = options.map((o, i) => ({ o: o.trim(), i })).filter((x) => x.o)
-  const at = filled.findIndex((x) => x.i === correct)
-  if (filled.length < 2 || at < 0) return undefined
-  return { options: filled.map((x) => x.o.slice(0, 500)), correct: at }
+/** A room is unread when its latest message came after the student last looked. */
+export function roomUnread(last: string | undefined, seen: string | undefined) {
+  return !!last && (!seen || Date.parse(last) > Date.parse(seen))
 }
+
+export interface MessageMeta {
+  /** the first of a run by the same person (show the name) */
+  first: boolean
+  /** a new day starts here (show the date) */
+  day?: string
+}
+
+/** For each message: does it start a new day, and is it the first of a run by the same person (within 5 minutes)? */
+export function groupMessages(list: { owner_id: string; created_at: string }[], now = Date.now()): MessageMeta[] {
+  return list.map((m, i) => {
+    const prev = list[i - 1]
+    const d = new Date(m.created_at)
+    const newDay = !prev || new Date(prev.created_at).toDateString() !== d.toDateString()
+    const first = newDay || prev.owner_id !== m.owner_id || Date.parse(m.created_at) - Date.parse(prev.created_at) > 5 * 60_000
+    return { first, day: newDay ? dayLabel(d, now) : undefined }
+  })
+}
+
+function dayLabel(d: Date, now: number) {
+  const today = new Date(now)
+  const yesterday = new Date(now - 86_400_000)
+  if (d.toDateString() === today.toDateString()) return 'Today'
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday'
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(d.getFullYear() === today.getFullYear() ? {} : { year: 'numeric' }) })
+}
+
+/** "14:05" */
+export const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })

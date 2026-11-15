@@ -36,7 +36,8 @@ export const router = createBrowserRouter([
           { path: '/chat', element: <ChatHome /> },
           { path: '/chat/reported', element: <ReportedPage /> },
           { path: '/chat/post/:postId', element: <ThreadPage /> },
-          { path: '/chat/:code', element: <CourseBoard /> },
+          { path: '/chat/:code', element: <CourseBoard view="questions" /> },
+          { path: '/chat/:code/live', element: <CourseBoard view="live" /> },
           // old links from before Chat
           { path: '/flashcards/*', element: <Navigate to="/chat" replace /> },
           { path: '/exams', element: <ExamsPage /> },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanMcq, isUnread, pruneSeen, timeAgo, titleOf } from './logic'
+import { groupMessages, isUnread, pruneSeen, roomUnread, timeAgo, titleOf } from './logic'
 import { courseOptions, guessCode, isCode } from './courses'
 
 describe('unread threads', () => {
@@ -33,11 +33,24 @@ describe('titles and questions', () => {
     expect(titleOf('\n  How do I tell 14 from 15?  \nMore details')).toBe('How do I tell 14 from 15?')
     expect(titleOf('x'.repeat(200)).length).toBe(110)
   })
-  it('drops empty options and keeps the right answer pointing at the same option', () => {
-    expect(cleanMcq(['A', '', 'C', 'D'], 2)).toEqual({ options: ['A', 'C', 'D'], correct: 1 })
-    expect(cleanMcq(['A', '', ''], 0)).toBeUndefined()
-    expect(cleanMcq(['A', 'B'], undefined)).toBeUndefined()
-    expect(cleanMcq(['A', 'B'], 1)).toEqual({ options: ['A', 'B'], correct: 1 })
+})
+
+describe('live chat', () => {
+  it('marks a room unread after a newer message', () => {
+    expect(roomUnread('2026-11-15T10:00:00Z', '2026-11-15T09:00:00Z')).toBe(true)
+    expect(roomUnread('2026-11-15T10:00:00Z', '2026-11-15T10:00:00Z')).toBe(false)
+    expect(roomUnread(undefined, undefined)).toBe(false)
+    expect(roomUnread('2026-11-15T10:00:00Z', undefined)).toBe(true)
+  })
+  it('groups runs by the same person and marks new days', () => {
+    const now = Date.parse('2026-11-15T12:00:00Z')
+    const m = (owner: string, at: string) => ({ owner_id: owner, created_at: at })
+    const meta = groupMessages(
+      [m('a', '2026-11-14T10:00:00Z'), m('a', '2026-11-14T10:02:00Z'), m('b', '2026-11-14T10:03:00Z'), m('b', '2026-11-14T10:20:00Z'), m('b', '2026-11-15T09:00:00Z')],
+      now,
+    )
+    expect(meta.map((x) => x.first)).toEqual([true, false, true, true, true])
+    expect(meta.map((x) => x.day)).toEqual(['Yesterday', undefined, undefined, undefined, 'Today'])
   })
 })
 

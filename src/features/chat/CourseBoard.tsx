@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { ArrowLeft, Camera, FileQuestion, MessageCircle, Plus, Search } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowLeft, Camera, MessageCircle, Plus, Search } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Input } from '../../components/ui/Field'
@@ -9,30 +9,54 @@ import { Tabs } from '../../components/ui/Tabs'
 import { cn } from '../../components/ui/cn'
 import { chatRules, chatText } from '../../data/chat'
 import { useSemesters } from '../grades/store'
-import { listPosts, type ChatPost, type PostKind } from './api'
+import { listPosts, type ChatPost } from './api'
 import { ChatGate } from './ChatGate'
 import { cleanCode, courseTitle, isCode } from './courses'
 import { isUnread, timeAgo, titleOf } from './logic'
 import { ease } from './parts'
 import { PostComposer } from './PostComposer'
+import { LiveRoom, useRoomUnread } from './LiveRoom'
 import { useThreads } from './unread'
 
-type Filter = 'all' | PostKind
+type View = 'questions' | 'live'
 
-/** One course's board: questions and past-exam questions, newest first. */
-export function CourseBoard() {
+/** One course in Chat: its Questions board and its live room. */
+export function CourseBoard({ view }: { view: View }) {
   const { code: raw = '' } = useParams()
+  const navigate = useNavigate()
   const code = cleanCode(raw)
   const [semesters] = useSemesters()
+  const liveUnread = useRoomUnread(code)
   if (!isCode(code)) return <Navigate to="/chat" replace />
   const name = courseTitle(code, semesters)
+
   return (
     <>
       <Link to="/chat" className="group mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink">
         <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" /> {chatText.title}
       </Link>
+      <motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+        <p className="mb-2 font-mono text-xs font-bold tracking-wider text-brand-500">{code}</p>
+        <h1 className="font-display text-4xl leading-none tracking-tight sm:text-5xl">{name}</h1>
+      </motion.header>
+      <div className="relative mb-6 inline-flex w-full sm:w-auto">
+        <Tabs<View>
+          value={view}
+          onChange={(v) => navigate(v === 'live' ? `/chat/${code}/live` : `/chat/${code}`, { replace: true })}
+          options={[
+            { value: 'questions', label: chatText.tabs.questions },
+            { value: 'live', label: chatText.tabs.live },
+          ]}
+          className="flex w-full sm:inline-flex sm:w-auto [&>button]:flex-1 sm:[&>button]:px-6"
+        />
+        {liveUnread && view !== 'live' && <span className="pointer-events-none absolute top-1.5 right-2 size-2 rounded-full bg-brand-500 ring-2 ring-brand-50" aria-label="New messages" />}
+      </div>
       <ChatGate>
-        <Board code={code} name={name} />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22, ease }}>
+            {view === 'live' ? <LiveRoom code={code} /> : <Board code={code} name={name} />}
+          </motion.div>
+        </AnimatePresence>
       </ChatGate>
     </>
   )
@@ -41,7 +65,6 @@ export function CourseBoard() {
 function Board({ code, name }: { code: string; name: string }) {
   const navigate = useNavigate()
   const { threads, seen } = useThreads()
-  const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
   const [posts, setPosts] = useState<ChatPost[]>()
   const [failed, setFailed] = useState(false)
@@ -52,7 +75,7 @@ function Board({ code, name }: { code: string; name: string }) {
   const load = (before?: string) => {
     const id = ++reqId.current
     setFailed(false)
-    listPosts(code, { kind: filter === 'all' ? undefined : filter, search: query, before })
+    listPosts(code, { search: query, before })
       .then((list) => {
         if (id !== reqId.current) return
         setPosts((prev) => (before ? [...(prev ?? []), ...list] : list))
@@ -65,37 +88,20 @@ function Board({ code, name }: { code: string; name: string }) {
     const t = setTimeout(() => load(), query ? 300 : 0)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, filter, query])
+  }, [code, query])
 
   const unreadIds = new Set(threads.filter((t) => isUnread(t, seen)).map((t) => t.post_id))
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="mb-2 font-mono text-xs font-bold tracking-wider text-brand-500">{code}</p>
-          <h1 className="font-display text-4xl leading-none tracking-tight sm:text-5xl">{name}</h1>
-        </motion.div>
-        <Button icon={<Plus size={16} />} onClick={() => setAsking(true)}>
-          {chatText.board.ask}
-        </Button>
-      </header>
-
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs<Filter>
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { value: 'all', label: chatText.board.filters.all },
-            { value: 'question', label: chatText.board.filters.question },
-            { value: 'exam', label: chatText.board.filters.exam },
-          ]}
-          className="flex w-full sm:inline-flex sm:w-auto [&>button]:flex-1"
-        />
-        <div className="relative sm:w-64">
+        <div className="relative sm:w-72">
           <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={chatText.board.search} className="pl-10" aria-label={chatText.board.search} />
         </div>
+        <Button icon={<Plus size={16} />} onClick={() => setAsking(true)}>
+          {chatText.board.ask}
+        </Button>
       </div>
 
       {failed ? (
@@ -112,7 +118,7 @@ function Board({ code, name }: { code: string; name: string }) {
       ) : !posts ? (
         <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-brand-50" />)}</div>
       ) : posts.length === 0 ? (
-        query || filter !== 'all' ? (
+        query ? (
           <p className="py-12 text-center text-sm text-muted">{chatText.board.noMatch}</p>
         ) : (
           <EmptyState
@@ -151,19 +157,17 @@ function Board({ code, name }: { code: string; name: string }) {
 }
 
 function PostRow({ post, unread }: { post: ChatPost; unread: boolean }) {
-  const exam = post.kind === 'exam'
   return (
     <Link
       to={`/chat/post/${post.id}`}
       className="group flex items-start gap-4 rounded-2xl border border-line bg-surface px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft"
     >
-      <span className={cn('mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors', exam ? 'bg-brand-500 text-on-brand' : 'bg-brand-50 text-brand-600 group-hover:bg-brand-100')}>
-        {exam ? <FileQuestion size={17} /> : <MessageCircle size={17} />}
+      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-100">
+        <MessageCircle size={17} />
       </span>
       <div className="min-w-0 flex-1">
         <p className={cn('text-sm leading-snug', unread ? 'font-bold' : 'font-semibold', post.deleted && 'text-muted italic')}>{post.deleted ? chatText.deleted : titleOf(post.body)}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-          {exam && <span className="font-semibold text-brand-700">{post.options ? 'Past exam · MCQ' : chatText.kinds.exam}</span>}
           <span>{post.deleted ? '' : (post.author_name ?? chatText.anonymous)}</span>
           <span>{timeAgo(post.last_reply_at ?? post.created_at)}</span>
           {post.photos.length > 0 && (

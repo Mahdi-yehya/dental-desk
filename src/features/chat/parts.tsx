@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronLeft, ChevronRight, ImagePlus, MoreHorizontal, Plus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ImagePlus, MoreHorizontal, X } from 'lucide-react'
 import { Button, IconButton } from '../../components/ui/Button'
-import { Input, Label, Textarea } from '../../components/ui/Field'
+import { Label, Textarea } from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Modal'
 import { cn } from '../../components/ui/cn'
 import { chatRules, chatText } from '../../data/chat'
 import { showToast } from '../../lib/toast'
-import { report } from './api'
+import { report, type ReportTarget } from './api'
 import { timeAgo } from './logic'
 import { photoUrl } from './photos'
 
 export const ease = [0.22, 1, 0.36, 1] as const
-const LETTERS = 'ABCDE'
 
 /** "Sara · 3h · edited" (or "you", or "A classmate"). */
 export function Byline({ name, mine, at, edited, className }: { name: string | null; mine?: boolean; at: string; edited?: boolean; className?: string }) {
@@ -182,117 +181,6 @@ function useObjectUrls(files: File[]) {
   return urls
 }
 
-/** A past-exam multiple choice question: tap an option to check it. */
-export function McqPractice({ options, correct, answer }: { options: string[]; correct: number; answer: string | null }) {
-  const [picked, setPicked] = useState<number>()
-  const answered = picked !== undefined
-  return (
-    <div className="mt-4">
-      <div className="grid gap-2">
-        {options.map((opt, i) => {
-          const state = !answered ? 'idle' : i === correct ? 'right' : i === picked ? 'wrong' : 'other'
-          return (
-            <motion.button
-              key={i}
-              type="button"
-              whileTap={answered ? undefined : { scale: 0.98 }}
-              onClick={() => !answered && setPicked(i)}
-              disabled={answered}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm transition-all duration-200',
-                state === 'idle' && 'cursor-pointer border-line hover:border-brand-300 hover:bg-brand-50',
-                state === 'right' && 'border-brand-500 bg-brand-500 text-on-brand',
-                state === 'wrong' && 'border-ink/40 bg-brand-50 line-through decoration-ink/40',
-                state === 'other' && 'border-line opacity-50',
-              )}
-            >
-              <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold', state === 'right' ? 'bg-on-brand/20' : 'bg-brand-50 text-brand-700')}>
-                {state === 'right' ? <Check size={14} /> : state === 'wrong' ? <X size={14} /> : LETTERS[i]}
-              </span>
-              <span className="min-w-0 flex-1">{opt}</span>
-            </motion.button>
-          )
-        })}
-      </div>
-      <AnimatePresence>
-        {answered && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease }} className="overflow-hidden">
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold">{picked === correct ? 'Correct.' : `The answer is ${LETTERS[correct]}.`}</p>
-              <button onClick={() => setPicked(undefined)} className="cursor-pointer text-xs font-semibold text-muted hover:text-ink">
-                Try again
-              </button>
-            </div>
-            {answer && <p className="mt-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm whitespace-pre-line">{answer}</p>}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
-/** A written past-exam answer, hidden until asked for. */
-export function RevealAnswer({ answer }: { answer: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="mt-4">
-      <button onClick={() => setOpen((o) => !o)} className="cursor-pointer text-sm font-semibold text-brand-700 transition-colors hover:text-ink">
-        {open ? 'Hide answer' : 'Show answer'}
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease }} className="overflow-hidden">
-            <span className="mt-2 block rounded-2xl bg-brand-50 px-4 py-3 text-sm whitespace-pre-line">{answer}</span>
-          </motion.p>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
-/** Writing the options of a multiple choice question; tap a letter to mark the right one. */
-export function McqEditor({ options, onOptions, correct, onCorrect }: { options: string[]; onOptions: (o: string[]) => void; correct?: number; onCorrect: (i?: number) => void }) {
-  const setOption = (i: number, v: string) => onOptions(options.map((o, j) => (j === i ? v : o)))
-  const remove = (i: number) => {
-    onOptions(options.filter((_, j) => j !== i))
-    onCorrect(correct === undefined || correct === i ? undefined : correct > i ? correct - 1 : correct)
-  }
-  return (
-    <div>
-      <p className="mb-1.5 text-xs font-semibold text-muted">Options · tap the letter of the right answer</p>
-      <ul className="space-y-2">
-        {options.map((o, i) => (
-          <li key={i} className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onCorrect(i)}
-              aria-label={`Option ${LETTERS[i]} is correct`}
-              aria-pressed={correct === i}
-              className={cn(
-                'flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border text-xs font-bold transition-all active:scale-90',
-                correct === i ? 'border-brand-500 bg-brand-500 text-on-brand' : 'border-line text-brand-700 hover:border-brand-400',
-              )}
-            >
-              {correct === i ? <Check size={15} /> : LETTERS[i]}
-            </button>
-            <Input value={o} onChange={(e) => setOption(i, e.target.value)} placeholder={`Option ${LETTERS[i]}`} aria-label={`Option ${LETTERS[i]}`} />
-            {options.length > 2 && (
-              <IconButton type="button" label={`Remove option ${LETTERS[i]}`} onClick={() => remove(i)}>
-                <X size={15} />
-              </IconButton>
-            )}
-          </li>
-        ))}
-      </ul>
-      {options.length < 5 && (
-        <Button type="button" variant="ghost" size="sm" icon={<Plus size={14} />} className="mt-2" onClick={() => onOptions([...options, ''])}>
-          Add option
-        </Button>
-      )}
-    </div>
-  )
-}
-
 export interface MenuAction {
   label: string
   icon: ReactNode
@@ -300,7 +188,7 @@ export interface MenuAction {
 }
 
 /** The "…" menu on a post or reply. */
-export function ItemMenu({ actions, label = 'More' }: { actions: MenuAction[]; label?: string }) {
+export function ItemMenu({ actions, label = 'More', align = 'right' }: { actions: MenuAction[]; label?: string; align?: 'left' | 'right' }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -328,7 +216,7 @@ export function ItemMenu({ actions, label = 'More' }: { actions: MenuAction[]; l
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.16, ease }}
-            className="absolute top-full right-0 z-20 mt-1 min-w-44 origin-top-right overflow-hidden rounded-2xl border border-line bg-surface p-1 shadow-lift"
+            className={cn('absolute top-full z-20 mt-1 min-w-44 overflow-hidden rounded-2xl border border-line bg-surface p-1 shadow-lift', align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left')}
           >
             {actions.map((a) => (
               <button
@@ -352,7 +240,7 @@ export function ItemMenu({ actions, label = 'More' }: { actions: MenuAction[]; l
 }
 
 /** Report a post or reply, with an optional reason. */
-export function ReportSheet({ target, onClose }: { target?: { post_id: string } | { reply_id: string }; onClose: () => void }) {
+export function ReportSheet({ target, onClose }: { target?: ReportTarget; onClose: () => void }) {
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => {

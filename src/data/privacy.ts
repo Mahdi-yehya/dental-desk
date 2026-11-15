@@ -14,7 +14,7 @@ export const privacy = {
         'Your profile: the name you give and your year.',
         'What you add to the app: courses, marks and grades, course notes, preclinic requirements, exams, to-dos, your weekly schedule, focus-timer sessions, your settings, and your conversation with the grades assistant.',
         'Files you upload to a course (slides, PDFs, photos). Photos are made smaller before upload to save space.',
-        'What you post in Chat: your questions, past-exam questions, replies and photos, the course they’re in, and your name unless you post anonymously. Which posts are yours is saved separately (see “Who can see it”). If you report a post, we save the report and your reason.',
+        'What you post in Chat: your questions, replies, live chat messages and photos, the course they’re in, and your name (on questions and replies you can post anonymously instead; live chat messages always show your name). Which questions and replies are yours is saved separately (see “Who can see it”). If you report something, we save the report and your reason.',
         'If you turn on reminders: this device’s notification address and your time zone, so we can send exam reminders and Chat reply alerts. Turn them off any time in Settings → Reminders.',
       ],
     },
@@ -32,8 +32,8 @@ export const privacy = {
       title: 'Who can see it',
       points: [
         'Your study data: only you. The database checks every request and only ever returns your own data to your own account. Other students can’t see your grades, notes, files, exams or plans.',
-        'Chat: every signed-in student can read what you post, straight away, with your name. If you post anonymously, classmates see “A classmate” and can’t find out it was you. Mahdi Yehya, who runs the app, can see who wrote an anonymous post, so harassment can be traced.',
-        'Reports: only Mahdi Yehya sees who reported what. When 3 different students report a post or reply, it’s hidden until he checks it. He can remove anything in Chat that breaks the rules.',
+        'Chat: every signed-in student can read what you post, straight away, with your name. In Questions you can post anonymously: classmates see “A classmate” and can’t find out it was you. Mahdi Yehya, who runs the app, can see who wrote an anonymous post, so harassment can be traced. Live chat messages always show your name.',
+        'Reports: only Mahdi Yehya sees who reported what. When 3 different students report a question, reply or message, it’s hidden until he checks it. He can remove anything in Chat that breaks the rules.',
         'Mahdi Yehya, who runs the app, has administrator access to the database to keep it working. We don’t look through your content, and we never share it.',
         'The grades assistant runs entirely on your device. Your marks are not sent to any AI service.',
         'Reminders and alerts are sent by our server using your exam dates and replies to your Chat threads. Your phone’s notification service (Apple or Google) delivers them.',
@@ -52,9 +52,9 @@ export const privacy = {
       title: 'Your choices',
       points: [
         'Download a copy of everything: Settings → Backup → Download backup. (Uploaded files and Chat posts aren’t in the backup file.)',
-        'Edit or delete anything you posted in Chat from its … menu. Deleting a question that has replies erases your text and photos and leaves “[deleted]”, so the answers others wrote stay.',
+        'Edit or delete your questions and replies, and delete your live chat messages, from their … menu. Deleting a question that has replies erases your text and photos and leaves “[deleted]”, so the answers others wrote stay.',
         'Sign out to remove your data from a device. It stays safe in your account.',
-        'Delete your account: Settings → Account → Delete account. This permanently erases your account and everything in it, including your files and your Chat posts, replies and photos, on every device. It can’t be undone.',
+        'Delete your account: Settings → Account → Delete account. This permanently erases your account and everything in it, including your files and your Chat questions, replies, messages and photos, on every device. It can’t be undone.',
       ],
     },
     {

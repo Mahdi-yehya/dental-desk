@@ -11,10 +11,10 @@ import { chatRules, chatText } from '../../data/chat'
 import { supabase } from '../../lib/supabase'
 import { showToast } from '../../lib/toast'
 import { useProfile } from '../profile/store'
-import { createReply, deletePost, deleteReply, editReply, getPost, listReplies, mine, restore, whoWrote, type ChatPost, type ChatReply } from './api'
+import { createReply, deletePost, deleteReply, editReply, getPost, listReplies, mine, restore, whoWrote, type ChatPost, type ChatReply, type ReportTarget } from './api'
 import { useAdmin } from './admin'
 import { ChatGate, useChatReady } from './ChatGate'
-import { Byline, Confirm, ItemMenu, McqPractice, PhotoGrid, PhotoPicker, ReportSheet, RevealAnswer, ease, type MenuAction } from './parts'
+import { Byline, Confirm, ItemMenu, PhotoGrid, PhotoPicker, ReportSheet, ease, type MenuAction } from './parts'
 import { PostComposer } from './PostComposer'
 import { removePhotos, uploadPhotos } from './photos'
 import { markSeen, refreshThreads } from './unread'
@@ -41,7 +41,7 @@ function Thread() {
   const [failed, setFailed] = useState(false)
   const [editingPost, setEditingPost] = useState(false)
   const [editingReply, setEditingReply] = useState<ChatReply>()
-  const [reporting, setReporting] = useState<{ post_id: string } | { reply_id: string }>()
+  const [reporting, setReporting] = useState<ReportTarget>()
   const [pending, setPending] = useState<Pending>()
   const [who, setWho] = useState<{ name?: string; email?: string } | null>()
   const bottom = useRef<HTMLDivElement>(null)
@@ -118,7 +118,7 @@ function Thread() {
         await deletePost(post.id)
         showToast(p.kind === 'delete-post' ? 'Post deleted' : 'Post removed')
         if (post.reply_count === 0) return navigate(`/chat/${post.course_code}`, { replace: true })
-        setPost({ ...post, deleted: true, body: '', photos: [], options: null, correct: null, answer: null, author_name: null })
+        setPost({ ...post, deleted: true, body: '', photos: [], author_name: null })
       } else {
         if (p.kind === 'delete-reply') await removePhotos(p.reply.photos)
         await deleteReply(p.reply.id)
@@ -167,7 +167,6 @@ function Thread() {
     return out
   }
 
-  const exam = post.kind === 'exam'
   return (
     <div className="mx-auto max-w-2xl pb-40 lg:pb-32">
       <Link to={`/chat/${post.course_code}`} className="group mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink">
@@ -179,7 +178,7 @@ function Thread() {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="mb-2 flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase">
-              <span className={cn(exam ? 'text-brand-700' : 'text-muted')}>{exam ? chatText.kinds.exam : chatText.kinds.question}</span>
+              <span className="text-muted">Question</span>
               {post.hidden && <span className="rounded-md bg-ink px-1.5 py-0.5 tracking-normal text-paper normal-case">{chatText.hidden}</span>}
             </p>
             {post.deleted ? <p className="text-muted italic">{chatText.deleted}</p> : <Byline name={post.author_name} mine={postMine} at={post.created_at} edited={!!post.edited_at} />}
@@ -190,8 +189,6 @@ function Thread() {
           <>
             <p className="mt-4 text-lg leading-relaxed whitespace-pre-line sm:text-xl">{post.body}</p>
             <PhotoGrid names={post.photos} className="mt-4" />
-            {exam && post.options && post.correct !== null && <McqPractice options={post.options} correct={post.correct} answer={post.answer} />}
-            {exam && !post.options && post.answer && <RevealAnswer answer={post.answer} />}
           </>
         )}
       </motion.article>

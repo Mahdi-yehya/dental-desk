@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowUpRight, Flag, MessageCircle, Search } from 'lucide-react'
+import { ArrowUpRight, Flag, MessageCircle, MessagesSquare, Search } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Input } from '../../components/ui/Field'
 import { Reveal } from '../../components/ui/Reveal'
@@ -14,6 +14,7 @@ import { ChatGate } from './ChatGate'
 import { courseOptions, type CodedCourse } from './courses'
 import { isUnread, timeAgo, titleOf } from './logic'
 import { useThreads } from './unread'
+import { useRooms } from './LiveRoom'
 
 /** Chat's front door: threads you're in, your courses, then every course. */
 export function ChatHome() {
@@ -45,6 +46,7 @@ function ReportedLink() {
 function Home() {
   const [semesters] = useSemesters()
   const { threads, seen } = useThreads()
+  const rooms = useRooms()
   const [stats, setStats] = useState<Map<string, { posts: number; last: string }>>(new Map())
   const [query, setQuery] = useState('')
   useEffect(() => {
@@ -93,7 +95,13 @@ function Home() {
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {mine.map((c, i) => (
               <Reveal key={c.code} delay={Math.min(i, 8) * 0.04}>
-                <CourseTile course={c} stat={stats.get(c.code)} unread={threads.some((t) => t.course_code === c.code && isUnread(t, seen))} />
+                <CourseTile
+                  course={c}
+                  stat={stats.get(c.code)}
+                  unread={threads.some((t) => t.course_code === c.code && isUnread(t, seen))}
+                  liveUnread={rooms.unread(c.code)}
+                  lastMessage={rooms.rooms.get(c.code)}
+                />
               </Reveal>
             ))}
           </div>
@@ -132,21 +140,45 @@ function SectionTitle({ children, className }: { children: string; className?: s
   return <h2 className={cn('mb-3 text-xs font-bold tracking-[0.14em] text-muted uppercase', className)}>{children}</h2>
 }
 
-function CourseTile({ course, stat, unread }: { course: CodedCourse; stat?: { posts: number; last: string }; unread: boolean }) {
+function CourseTile({
+  course,
+  stat,
+  unread,
+  liveUnread,
+  lastMessage,
+}: {
+  course: CodedCourse
+  stat?: { posts: number; last: string }
+  unread: boolean
+  liveUnread: boolean
+  lastMessage?: string
+}) {
   return (
-    <Link
-      to={`/chat/${course.code}`}
-      className="group relative flex h-full flex-col rounded-3xl border border-line bg-surface p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift"
-    >
+    <div className="group relative flex h-full flex-col rounded-3xl border border-line bg-surface p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift">
+      {/* the whole tile opens the course's Questions; the live link sits on top of it */}
+      <Link to={`/chat/${course.code}`} className="absolute inset-0 rounded-3xl" aria-label={`${course.title} questions`} />
       <div className="flex items-center justify-between">
         <span className="font-mono text-xs font-semibold text-muted">{course.code}</span>
         {unread && <span className="size-2 rounded-full bg-brand-500" aria-label="New replies" />}
       </div>
       <p className="mt-1 font-display text-xl leading-tight">{course.title}</p>
-      <p className="mt-6 flex items-center gap-1.5 text-xs text-muted">
-        <MessageCircle size={13} className="transition-transform duration-300 group-hover:-rotate-12" />
-        {stat ? `${stat.posts} post${stat.posts === 1 ? '' : 's'} · ${timeAgo(stat.last)}` : chatText.home.quiet}
-      </p>
-    </Link>
+      <div className="mt-6 flex items-center justify-between gap-3 text-xs text-muted">
+        <span className="flex items-center gap-1.5">
+          <MessageCircle size={13} className="transition-transform duration-300 group-hover:-rotate-12" />
+          {stat ? `${stat.posts} question${stat.posts === 1 ? '' : 's'}` : chatText.home.quiet}
+        </span>
+        <Link
+          to={`/chat/${course.code}/live`}
+          className={cn(
+            'relative z-10 flex items-center gap-1.5 rounded-lg px-2 py-1 font-semibold transition-colors hover:bg-brand-50 hover:text-ink',
+            liveUnread && 'text-brand-700',
+          )}
+        >
+          {liveUnread && <span className="size-1.5 rounded-full bg-brand-500" />}
+          <MessagesSquare size={13} />
+          {lastMessage ? `Live · ${timeAgo(lastMessage)}` : 'Live'}
+        </Link>
+      </div>
+    </div>
   )
 }

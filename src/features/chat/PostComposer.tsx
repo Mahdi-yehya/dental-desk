@@ -3,13 +3,11 @@ import { Send } from 'lucide-react'
 import { Modal } from '../../components/ui/Modal'
 import { Button } from '../../components/ui/Button'
 import { Label, Textarea } from '../../components/ui/Field'
-import { Tabs } from '../../components/ui/Tabs'
 import { chatRules, chatText } from '../../data/chat'
 import { showToast } from '../../lib/toast'
 import { useProfile } from '../profile/store'
-import { createPost, editPost, type ChatPost, type PostKind } from './api'
-import { cleanMcq } from './logic'
-import { McqEditor, PhotoPicker } from './parts'
+import { createPost, editPost, type ChatPost } from './api'
+import { PhotoPicker } from './parts'
 import { removePhotos, uploadPhotos } from './photos'
 import { markSeen, refreshThreads } from './unread'
 
@@ -23,17 +21,12 @@ interface Props {
   onSaved: (id: string) => void
 }
 
-/** Ask a question (with photos) or share a past-exam question (optionally multiple choice). */
+/** Ask a question, with up to 4 photos. */
 export function PostComposer({ open, onClose, code, courseName, post, onSaved }: Props) {
   const [profile] = useProfile()
-  const [kind, setKind] = useState<PostKind>('question')
   const [body, setBody] = useState('')
   const [kept, setKept] = useState<string[]>([])
   const [files, setFiles] = useState<File[]>([])
-  const [mcq, setMcq] = useState(false)
-  const [options, setOptions] = useState<string[]>(['', '', '', ''])
-  const [correct, setCorrect] = useState<number>()
-  const [answer, setAnswer] = useState('')
   const [anonymous, setAnonymous] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -42,24 +35,15 @@ export function PostComposer({ open, onClose, code, courseName, post, onSaved }:
   useEffect(() => {
     if (!open) return
     setError('')
-    setKind(post?.kind ?? 'question')
     setBody(post?.body ?? '')
     setKept(post?.photos ?? [])
     setFiles([])
-    setMcq(!!post?.options)
-    setOptions(post?.options ?? ['', '', '', ''])
-    setCorrect(post?.correct ?? undefined)
-    setAnswer(post?.answer ?? '')
     setAnonymous(!!post && !post.author_name)
   }, [open, post])
-
-  const isExam = kind === 'exam'
-  const choice = isExam && mcq ? cleanMcq(options, correct) : undefined
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!body.trim()) return
-    if (isExam && mcq && !choice) return setError('Fill in at least 2 options and tap the letter of the right one.')
     setBusy(true)
     setError('')
     const up = await uploadPhotos(files)
@@ -71,9 +55,6 @@ export function PostComposer({ open, onClose, code, courseName, post, onSaved }:
     const fields = {
       body: body.trim().slice(0, chatRules.maxBody),
       photos: [...kept, ...up.names],
-      options: choice?.options ?? null,
-      correct: choice?.correct ?? null,
-      answer: isExam ? answer.trim().slice(0, chatRules.maxBody) || null : null,
     }
     try {
       if (post) {
@@ -83,7 +64,7 @@ export function PostComposer({ open, onClose, code, courseName, post, onSaved }:
         showToast('Saved')
         onSaved(post.id)
       } else {
-        const id = await createPost({ ...fields, kind, course_code: code, course_name: courseName.slice(0, 120), author_name: anonymous || !name ? null : name.slice(0, 60) })
+        const id = await createPost({ ...fields, course_code: code, course_name: courseName.slice(0, 120), author_name: anonymous || !name ? null : name.slice(0, 60) })
         markSeen(id)
         refreshThreads()
         onSaved(id)
@@ -100,41 +81,16 @@ export function PostComposer({ open, onClose, code, courseName, post, onSaved }:
   return (
     <Modal open={open} onClose={onClose} title={post ? chatText.compose.editTitle : chatText.compose.newTitle} wide>
       <form onSubmit={submit} className="space-y-5">
-        {!post && (
-          <Tabs<PostKind>
-            value={kind}
-            onChange={setKind}
-            options={[
-              { value: 'question', label: chatText.kinds.question },
-              { value: 'exam', label: chatText.kinds.exam },
-            ]}
-            className="w-full [&>button]:flex-1"
-          />
-        )}
-
-        <Label label={isExam ? chatText.compose.exam : chatText.compose.question}>
+        <Label label={chatText.compose.question}>
           <Textarea
             autoFocus
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder={isExam ? chatText.compose.examPlaceholder : chatText.compose.questionPlaceholder}
+            placeholder={chatText.compose.questionPlaceholder}
             maxLength={chatRules.maxBody}
             className="min-h-28"
           />
         </Label>
-
-        {isExam && (
-          <>
-            <label className="flex cursor-pointer items-center gap-3">
-              <input type="checkbox" checked={mcq} onChange={(e) => setMcq(e.target.checked)} className="size-4 accent-brand-500" />
-              <span className="text-sm font-semibold">{chatText.compose.mcq}</span>
-            </label>
-            {mcq && <McqEditor options={options} onOptions={setOptions} correct={correct} onCorrect={setCorrect} />}
-            <Label label={chatText.compose.answer}>
-              <Textarea value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={mcq ? 'Why that answer is right' : 'The answer, as you’d write it in the exam'} />
-            </Label>
-          </>
-        )}
 
         <PhotoPicker kept={kept} onKept={setKept} files={files} onFiles={setFiles} />
 
