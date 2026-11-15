@@ -1,13 +1,14 @@
 node_modules
 dist
 .DS_Store
-.env.local
+.wrangler
 _reference/
 .claude/settings.local.json
-.wrangler
+
+# secrets (Supabase, ElevenLabs keys), never committed
+.env
+.env.*
+!.env.example
 
 # demo video renders
 video/out
-# ElevenLabs key for the demo video audio, never committed
-video/.env
-.env
