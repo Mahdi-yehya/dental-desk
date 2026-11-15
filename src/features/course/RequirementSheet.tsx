@@ -98,7 +98,7 @@ export function RequirementSheet({ open, onClose, requirement, onSave, onDelete 
                       value={l.date}
                       onChange={(e) => set({ done: draft.done.map((x) => (x.id === l.id ? { ...x, date: e.target.value || x.date } : x)) })}
                       aria-label={`Date of number ${i + 1}`}
-                      className="w-[8.5rem] rounded-lg bg-transparent px-1 text-sm tabular-nums focus:outline-none"
+                      className="w-[8.5rem] rounded-lg bg-transparent px-1 text-base tabular-nums lg:text-sm focus:outline-none"
                       title={format(fromKey(l.date), 'EEEE d MMMM')}
                     />
                     <input
@@ -106,7 +106,7 @@ export function RequirementSheet({ open, onClose, requirement, onSave, onDelete 
                       onChange={(e) => set({ done: draft.done.map((x) => (x.id === l.id ? { ...x, note: e.target.value || undefined } : x)) })}
                       placeholder="Note, e.g. signed by Dr. …"
                       aria-label={`Note for number ${i + 1}`}
-                      className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-muted/60 focus:outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-base lg:text-sm placeholder:text-muted/60 focus:outline-none"
                     />
                     <button
                       type="button"

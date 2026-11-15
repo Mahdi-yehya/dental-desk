@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   deploy:
+    # waits until Cloudflare is set up: the repo variable CLOUDFLARE_READY is set to true then
+    if: vars.CLOUDFLARE_READY == 'true'
     runs-on: ubuntu-latest
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}

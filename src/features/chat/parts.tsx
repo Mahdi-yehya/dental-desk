@@ -87,7 +87,7 @@ function Lightbox({ names, index, onIndex }: { names: string[]; index?: number; 
             onDragEnd={(_, info) => Math.abs(info.offset.x) > 60 && go(info.offset.x < 0 ? 1 : -1)}
             onClick={(e) => e.stopPropagation()}
           />
-          <button aria-label="Close" className="absolute top-4 right-4 flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+          <button aria-label="Close" className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
             <X size={20} />
           </button>
           {names.length > 1 && (
@@ -205,7 +205,7 @@ export function ItemMenu({ actions, label = 'More', align = 'right' }: { actions
   if (!actions.length) return null
   return (
     <div ref={ref} className="relative">
-      <IconButton label={label} onClick={() => setOpen((o) => !o)} className="size-8" aria-expanded={open}>
+      <IconButton label={label} onClick={() => setOpen((o) => !o)} className="size-10 sm:size-8" aria-expanded={open}>
         <MoreHorizontal size={16} />
       </IconButton>
       <AnimatePresence>

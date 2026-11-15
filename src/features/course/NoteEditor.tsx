@@ -86,7 +86,7 @@ export function NoteEditor({ open, note, onSave, onDelete, onClose }: Props) {
             onChange={(e) => change({ body: e.target.value })}
             placeholder="Start writing…"
             aria-label="Note"
-            className="mt-3 w-full resize-none bg-transparent text-[15px] leading-relaxed placeholder:text-muted/60 focus:outline-none"
+            className="mt-3 w-full resize-none bg-transparent text-base leading-relaxed lg:text-[15px] placeholder:text-muted/60 focus:outline-none"
           />
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
             <span className="flex h-5 items-center gap-1.5 text-xs font-semibold text-muted" aria-live="polite">

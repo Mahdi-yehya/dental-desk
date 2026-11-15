@@ -26,7 +26,7 @@ export function NeedCalculator({ course }: { course: Course }) {
             step="any"
             value={finalMax}
             onChange={(e) => setFinalMax(e.target.value)}
-            className="h-9 w-20 rounded-lg border border-line bg-paper px-2 text-sm tabular-nums focus:border-brand-400 focus:outline-none"
+            className="h-9 w-20 rounded-lg border border-line bg-paper px-2 text-base tabular-nums lg:text-sm focus:border-brand-400 focus:outline-none"
             aria-label="Final out of"
           />
           {!weighted && max < 100 && <span className="text-xs text-muted">(if the course is out of 100)</span>}
@@ -41,7 +41,7 @@ export function NeedCalculator({ course }: { course: Course }) {
                 step="any"
                 value={finalWeight}
                 onChange={(e) => setFinalWeight(e.target.value)}
-                className="h-9 w-16 rounded-lg border border-line bg-paper px-2 text-sm tabular-nums focus:border-brand-400 focus:outline-none"
+                className="h-9 w-16 rounded-lg border border-line bg-paper px-2 text-base tabular-nums lg:text-sm focus:border-brand-400 focus:outline-none"
                 aria-label="Final worth (% of the grade)"
               />
               <span className="font-semibold">% of the grade</span>

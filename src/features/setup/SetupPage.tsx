@@ -265,7 +265,7 @@ export function SetupPage() {
                               value={r.name}
                               onChange={(e) => update(r.key, { name: e.target.value })}
                               placeholder="Type your university elective, e.g. First Aid"
-                              className="w-full rounded-lg border border-line bg-paper px-2 py-1.5 text-sm font-semibold placeholder:font-normal placeholder:text-muted focus:border-brand-400 focus:outline-none"
+                              className="w-full rounded-lg border border-line bg-paper px-2 py-1.5 text-base font-semibold lg:text-sm placeholder:font-normal placeholder:text-muted focus:border-brand-400 focus:outline-none"
                               aria-label="University elective name"
                             />
                           ) : (

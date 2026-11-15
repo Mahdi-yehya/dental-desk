@@ -208,7 +208,7 @@ export function LiveRoom({ code }: { code: string }) {
 
   const meta = groupMessages(messages)
   return (
-    <div className="mx-auto max-w-2xl pb-44 lg:pb-32">
+    <div className="mx-auto max-w-2xl pb-2 lg:pb-12">
       {earlier && (
         <div className="mb-4 text-center">
           <Button variant="ghost" size="sm" onClick={loadEarlier} disabled={loadingEarlier}>
@@ -248,7 +248,7 @@ export function LiveRoom({ code }: { code: string }) {
                     <div
                       title={clock(m.created_at)}
                       className={cn(
-                        'overflow-hidden rounded-2xl text-sm leading-relaxed whitespace-pre-line break-words',
+                        'overflow-hidden rounded-2xl text-sm leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]',
                         mine ? 'bg-brand-500 text-on-brand' : 'border border-line bg-surface',
                         m.photos.length ? 'p-1' : 'px-3.5 py-2',
                         m.hidden && 'opacity-60',
@@ -280,7 +280,7 @@ export function LiveRoom({ code }: { code: string }) {
               setNewBelow(0)
               toBottom()
             }}
-            className="fixed bottom-[calc(10rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-bold text-paper shadow-lift lg:bottom-28 lg:left-[calc(50%+8rem)]"
+            className="fixed bottom-[calc(7.5rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-bold text-paper shadow-lift lg:bottom-28 lg:left-[calc(50%+8rem)]"
           >
             <ArrowDown size={14} /> {newBelow} {chatText.live.newBelow.toLowerCase()}
           </motion.button>
@@ -297,7 +297,7 @@ export function LiveRoom({ code }: { code: string }) {
           }}
         />
       ) : (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-paper/95 px-4 py-4 lg:bottom-0 lg:left-64">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:left-64 lg:pb-4">
           <p className="mx-auto flex max-w-2xl items-center justify-between gap-3 text-sm text-muted">
             <span className="flex items-center gap-2">
               <UserRound size={16} /> {chatText.live.noName}
@@ -364,7 +364,7 @@ function MessageBox({ code, onSent }: { code: string; onSent: (m: ChatMessage) =
   }
 
   return (
-    <form onSubmit={send} className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-paper/95 px-4 pt-3 pb-3 lg:bottom-0 lg:left-64">
+    <form onSubmit={send} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:left-64 lg:pb-3">
       <div className="mx-auto max-w-2xl">
         <PhotoPicker kept={[]} onKept={() => {}} files={files} onFiles={setFiles} hideButton />
         <div className="flex items-end gap-2">

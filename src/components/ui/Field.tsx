@@ -2,7 +2,7 @@ import { forwardRef, type ComponentProps, type InputHTMLAttributes, type ReactNo
 import { cn } from './cn'
 
 const base =
-  'w-full rounded-xl border border-line bg-paper/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-brand-400 focus:bg-surface focus:outline-none'
+  'w-full rounded-xl border border-line bg-paper/60 px-3.5 py-2.5 text-base text-ink lg:text-sm placeholder:text-muted/70 transition-colors focus:border-brand-400 focus:bg-surface focus:outline-none'
 
 export function Label({ label, children }: { label: string; children: ReactNode }) {
   return (

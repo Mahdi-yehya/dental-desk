@@ -38,7 +38,7 @@ export function Modal({ open, onClose, title, children, wide }: Props) {
             aria-modal="true"
             aria-label={title}
             className={cn(
-              'max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl bg-surface p-6 shadow-lift sm:rounded-3xl',
+              'max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-lift sm:rounded-3xl sm:pb-6',
               wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
             )}
             initial={{ y: 40, opacity: 0, scale: 0.98 }}

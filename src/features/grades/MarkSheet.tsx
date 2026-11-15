@@ -222,7 +222,7 @@ export function MarkSheet({ open, onClose, course, mark, onSave, onDelete }: Pro
                 onChange={(e) => setWeight(e.target.value)}
                 inputMode="decimal"
                 placeholder="Other"
-                className="w-12 bg-transparent text-right font-semibold placeholder:font-normal placeholder:text-muted focus:outline-none"
+                className="w-12 bg-transparent text-right text-base font-semibold lg:text-sm placeholder:font-normal placeholder:text-muted focus:outline-none"
                 aria-label="Other percentage"
               />
               %

@@ -36,6 +36,17 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* phones: quick repeated taps (credits +/−, chips) never zoom the page; pinch-to-zoom still works */
+a,
+button,
+input,
+label,
+select,
+textarea,
+[role='button'] {
+  touch-action: manipulation;
+}
+
 /* Dark theme: same single rose accent, darker neutrals. Set by the theme switch in Settings. */
 :root.dark {
   color-scheme: dark;

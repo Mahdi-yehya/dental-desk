@@ -168,7 +168,7 @@ function Thread() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-40 lg:pb-32">
+    <div className="mx-auto max-w-2xl pb-2 lg:pb-12">
       <Link to={`/chat/${post.course_code}`} className="group mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink">
         <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
         <span className="font-mono">{post.course_code}</span> · {post.course_name}
@@ -187,7 +187,7 @@ function Thread() {
         </div>
         {!post.deleted && (
           <>
-            <p className="mt-4 text-lg leading-relaxed whitespace-pre-line sm:text-xl">{post.body}</p>
+            <p className="mt-4 text-lg leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] sm:text-xl">{post.body}</p>
             <PhotoGrid names={post.photos} className="mt-4" />
           </>
         )}
@@ -216,7 +216,7 @@ function Thread() {
                   <ItemMenu actions={actionsFor({ reply: r })} />
                 </div>
               </div>
-              {r.body && <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">{r.body}</p>}
+              {r.body && <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">{r.body}</p>}
               <PhotoGrid names={r.photos} className="mt-3 max-w-md" />
             </motion.li>
           ))}
@@ -306,7 +306,7 @@ function ReplyBox({ postId, onSent }: { postId: string; onSent: (r: ChatReply) =
   return (
     <form
       onSubmit={send}
-      className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-paper/95 px-4 pt-3 pb-3 lg:bottom-0 lg:left-64"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:left-64 lg:pb-3"
     >
       <div className="mx-auto max-w-2xl">
         <PhotoPicker kept={[]} onKept={() => {}} files={files} onFiles={setFiles} hideButton />

@@ -166,7 +166,7 @@ function PostRow({ post, unread }: { post: ChatPost; unread: boolean }) {
         <MessageCircle size={17} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className={cn('text-sm leading-snug', unread ? 'font-bold' : 'font-semibold', post.deleted && 'text-muted italic')}>{post.deleted ? chatText.deleted : titleOf(post.body)}</p>
+        <p className={cn('text-sm leading-snug [overflow-wrap:anywhere]', unread ? 'font-bold' : 'font-semibold', post.deleted && 'text-muted italic')}>{post.deleted ? chatText.deleted : titleOf(post.body)}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
           <span>{post.deleted ? '' : (post.author_name ?? chatText.anonymous)}</span>
           <span>{timeAgo(post.last_reply_at ?? post.created_at)}</span>

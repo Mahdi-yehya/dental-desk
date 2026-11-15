@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { nav } from '../../data/site'
 import { NavGlyph } from '../ui/NavGlyph'
@@ -33,8 +33,13 @@ export function MobileTopBar() {
   )
 }
 
+/** Conversations (a question thread, a live room) take the whole screen, like a messaging app. */
+export const isConversation = (path: string) => path.startsWith('/chat/post/') || /^\/chat\/[^/]+\/live$/.test(path)
+
 export function BottomNav() {
+  const { pathname } = useLocation()
   const items = nav.filter((n) => n.mobile && !n.featured)
+  if (isConversation(pathname)) return null
   const featured = nav.find((n) => n.featured)
   // the featured item (Grades) sits in the middle of the bar
   const ordered = featured ? [...items.slice(0, Math.ceil(items.length / 2)), featured, ...items.slice(Math.ceil(items.length / 2))] : items

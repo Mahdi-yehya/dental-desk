@@ -107,7 +107,7 @@ function Queue() {
                 <span>· {timeAgo(item.created_at)}</span>
                 {hidden && <span className="rounded-md bg-ink px-1.5 py-0.5 font-bold text-paper">{chatText.hidden}</span>}
               </p>
-              <p className="text-sm whitespace-pre-line">{g.post?.deleted ? chatText.deleted : item.body}</p>
+              <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{g.post?.deleted ? chatText.deleted : item.body}</p>
               <PhotoGrid names={item.photos} className="mt-3 max-w-sm" />
               <ul className="mt-4 space-y-1 rounded-2xl bg-brand-50 px-4 py-3 text-xs">
                 <li className="font-bold">
