@@ -18,6 +18,8 @@ export function Tabs<T extends string>({ value, onChange, options, className }: 
         return (
           <button
             key={o.value}
+            // never submits a form it sits in (e.g. switching Question / Past exam while writing a post)
+            type="button"
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.value)}
