@@ -9,6 +9,7 @@ export const chatText = {
     all: 'All courses',
     search: 'Find a course',
     quiet: 'No posts yet',
+    students: (n: number) => `${n} student${n === 1 ? '' : 's'}`,
   },
   tabs: { questions: 'Questions', live: 'Live chat' },
   board: {

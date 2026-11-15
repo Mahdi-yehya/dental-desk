@@ -9,6 +9,8 @@ import { adminText } from '../../data/admin'
 import { overview, type Overview } from './api'
 import { ColumnChart } from './ColumnChart'
 import { newFeedbackCount } from '../feedback/api'
+import { classSizes } from '../chat/api'
+import { codedCourses } from '../../data/curriculum'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -17,8 +19,12 @@ export function OverviewTab({ onOpen }: { onOpen: (tab: 'moderation' | 'students
   const [data, setData] = useState<Overview>()
   const [failed, setFailed] = useState(false)
   const [feedback, setFeedback] = useState(0)
+  const [sizes, setSizes] = useState<[string, number][]>()
   const load = () => {
     setFailed(false)
+    classSizes()
+      .then((m) => setSizes([...m]))
+      .catch(() => setSizes([]))
     newFeedbackCount().then(setFeedback).catch(() => {})
     overview()
       .then(setData)
@@ -129,6 +135,50 @@ export function OverviewTab({ onOpen }: { onOpen: (tab: 'moderation' | 'students
           </ol>
         )}
       </Card>
+
+      <ClassSizes sizes={sizes} />
     </div>
+  )
+}
+
+/** Students per course, biggest first. The top 8 show, the rest on tap. */
+function ClassSizes({ sizes }: { sizes?: [string, number][] }) {
+  const [all, setAll] = useState(false)
+  const t = adminText.overview
+  const titles = new Map(codedCourses().map((c) => [c.code, c.title]))
+  const shown = all ? (sizes ?? []) : (sizes ?? []).slice(0, 8)
+  const top = sizes?.[0]?.[1] ?? 1
+  return (
+    <Card>
+      <CardTitle>{t.classes}</CardTitle>
+      <p className="-mt-2 mb-4 text-xs text-muted">{t.classesHint}</p>
+      {!sizes ? (
+        <div className="h-24 animate-pulse rounded-2xl bg-brand-50" />
+      ) : sizes.length === 0 ? (
+        <p className="text-sm text-muted">{t.noClasses}</p>
+      ) : (
+        <>
+          <ol className="space-y-2">
+            {shown.map(([code, n], i) => (
+              <motion.li key={code} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(i, 10) * 0.03, ease }}>
+                <Link to={`/chat/${code}`} className="group flex items-center gap-3">
+                  <span className="w-20 shrink-0 font-mono text-xs font-semibold">{code}</span>
+                  <span className="hidden w-48 shrink-0 truncate text-xs text-muted transition-colors group-hover:text-ink sm:block">{titles.get(code) ?? ''}</span>
+                  <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-brand-50">
+                    <motion.span className="absolute inset-y-0 left-0 rounded-full bg-brand-500" initial={{ width: 0 }} animate={{ width: `${(n / top) * 100}%` }} transition={{ duration: 0.6, ease }} />
+                  </span>
+                  <span className={`w-10 shrink-0 text-right text-xs font-semibold tabular-nums ${n < 5 ? 'text-muted' : ''}`}>{n}</span>
+                </Link>
+              </motion.li>
+            ))}
+          </ol>
+          {sizes.length > 8 && (
+            <button onClick={() => setAll(!all)} className="mt-4 cursor-pointer text-sm font-semibold text-brand-700 hover:underline">
+              {all ? 'Show fewer' : `Show all ${sizes.length} courses`}
+            </button>
+          )}
+        </>
+      )}
+    </Card>
   )
 }

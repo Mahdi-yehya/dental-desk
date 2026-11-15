@@ -132,6 +132,12 @@ export async function myThreads(): Promise<Thread[]> {
   return (check(await db().rpc('my_chat_threads')) ?? []) as Thread[]
 }
 
+/** Students per course (from everyone's plans). Only courses with 5+ come back, except for the admin. */
+export async function classSizes(): Promise<Map<string, number>> {
+  const rows = (check(await db().rpc('course_class_sizes')) ?? []) as { course_code: string; students: number }[]
+  return new Map(rows.map((r) => [r.course_code, Number(r.students)]))
+}
+
 export async function courseStats(): Promise<Map<string, { posts: number; last: string }>> {
   const rows = (check(await db().rpc('chat_course_stats')) ?? []) as { course_code: string; posts: number; last_activity: string }[]
   return new Map(rows.map((r) => [r.course_code, { posts: Number(r.posts), last: r.last_activity }]))

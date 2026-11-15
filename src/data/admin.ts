@@ -14,6 +14,9 @@ export const adminText = {
     chatHint: 'Questions, replies and live messages per day, last 14 days',
     busiest: 'Busiest courses this week',
     quiet: 'No Chat activity this week yet.',
+    classes: 'Class sizes',
+    classesHint: 'Students with each course in their plan. Students only see a number once it reaches 5.',
+    noClasses: 'No one has added courses to their plan yet.',
     table: 'See the numbers',
   },
   students: {

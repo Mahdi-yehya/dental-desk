@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowUpRight, MessageCircle, MessagesSquare, Search } from 'lucide-react'
+import { ArrowUpRight, MessageCircle, MessagesSquare, Search, Users } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Input } from '../../components/ui/Field'
 import { Reveal } from '../../components/ui/Reveal'
 import { cn } from '../../components/ui/cn'
 import { chatText } from '../../data/chat'
 import { useSemesters } from '../grades/store'
-import { courseStats } from './api'
+import { classSizes, courseStats } from './api'
 import { ChatGate } from './ChatGate'
 import { courseOptions, type CodedCourse } from './courses'
 import { isUnread, timeAgo, titleOf } from './logic'
@@ -41,9 +41,11 @@ function Home() {
   const { threads, seen } = useThreads()
   const rooms = useRooms()
   const [stats, setStats] = useState<Map<string, { posts: number; last: string }>>(new Map())
+  const [sizes, setSizes] = useState<Map<string, number>>(new Map())
   const [query, setQuery] = useState('')
   useEffect(() => {
     courseStats().then(setStats).catch(() => {})
+    classSizes().then(setSizes).catch(() => {})
   }, [])
 
   const { mine, all } = courseOptions(semesters)
@@ -91,6 +93,7 @@ function Home() {
                 <CourseTile
                   course={c}
                   stat={stats.get(c.code)}
+                  students={sizes.get(c.code)}
                   unread={threads.some((t) => t.course_code === c.code && isUnread(t, seen))}
                   liveUnread={rooms.unread(c.code)}
                   lastMessage={rooms.rooms.get(c.code)}
@@ -112,12 +115,15 @@ function Home() {
         <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
           {others.map((c) => {
             const s = stats.get(c.code)
+            const n = sizes.get(c.code)
             return (
               <li key={c.code}>
                 <Link to={`/chat/${c.code}`} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-brand-50/60">
                   <span className="w-20 shrink-0 font-mono text-xs font-semibold text-muted">{c.code}</span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold transition-transform duration-200 group-hover:translate-x-0.5">{c.title}</span>
-                  <span className="shrink-0 text-xs text-muted">{s ? `${s.posts} post${s.posts === 1 ? '' : 's'}` : ''}</span>
+                  <span className="shrink-0 text-xs text-muted">
+                    {[n ? chatText.home.students(n) : '', s ? `${s.posts} post${s.posts === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}
+                  </span>
                 </Link>
               </li>
             )
@@ -136,12 +142,14 @@ function SectionTitle({ children, className }: { children: string; className?: s
 function CourseTile({
   course,
   stat,
+  students,
   unread,
   liveUnread,
   lastMessage,
 }: {
   course: CodedCourse
   stat?: { posts: number; last: string }
+  students?: number
   unread: boolean
   liveUnread: boolean
   lastMessage?: string
@@ -152,7 +160,19 @@ function CourseTile({
       <Link to={`/chat/${course.code}`} className="absolute inset-0 rounded-3xl" aria-label={`${course.title} questions`} />
       <div className="flex items-center justify-between">
         <span className="font-mono text-xs font-semibold text-muted">{course.code}</span>
-        {unread && <span className="size-2 rounded-full bg-brand-500" aria-label="New replies" />}
+        <span className="flex items-center gap-2">
+          {students ? (
+            <motion.span
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700"
+            >
+              <Users size={11} />
+              {chatText.home.students(students)}
+            </motion.span>
+          ) : null}
+          {unread && <span className="size-2 rounded-full bg-brand-500" aria-label="New replies" />}
+        </span>
       </div>
       <p className="mt-1 font-display text-xl leading-tight">{course.title}</p>
       <div className="mt-6 flex items-center justify-between gap-3 text-xs text-muted">
