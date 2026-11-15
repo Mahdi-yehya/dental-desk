@@ -96,7 +96,7 @@ export function AccountCard() {
         }}
         title="Delete your account?"
       >
-        <p className="text-sm text-muted">This permanently deletes your account and everything in it (grades, flashcards, exams, plans) on every device. It can’t be undone.</p>
+        <p className="text-sm text-muted">This permanently deletes your account and everything in it (grades, exams, plans, and your Chat posts and photos) on every device. It can’t be undone.</p>
         <Label label="Type delete to confirm">
           <Input value={typed} onChange={(e) => setTyped(e.target.value)} className="mt-1" autoComplete="off" />
         </Label>

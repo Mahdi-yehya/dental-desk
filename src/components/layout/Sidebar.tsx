@@ -6,6 +6,7 @@ import { Brand } from './Brand'
 import { TimerPill } from './TimerPill'
 import { SyncBadge } from './SyncBadge'
 import { cn } from '../ui/cn'
+import { UnreadDot } from './UnreadDot'
 
 export function Sidebar() {
   return (
@@ -36,6 +37,7 @@ export function Sidebar() {
                   <NavGlyph icon={item.icon} size={18} />
                 </span>
                 <span className="relative">{item.label}</span>
+                {item.to === '/chat' && <UnreadDot className="relative ml-auto" />}
               </>
             )}
           </NavLink>

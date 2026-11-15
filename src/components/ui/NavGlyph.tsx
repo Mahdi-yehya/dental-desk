@@ -1,12 +1,12 @@
-import { CalendarClock, CalendarDays, GraduationCap, House, Layers, Settings } from 'lucide-react'
+import { CalendarClock, CalendarDays, GraduationCap, House, MessageCircle, Settings } from 'lucide-react'
 import type { NavIcon } from '../../data/site'
 
 export function NavGlyph({ icon, size = 20 }: { icon: NavIcon; size?: number }) {
   switch (icon) {
     case 'today':
       return <House size={size} />
-    case 'flashcards':
-      return <Layers size={size} />
+    case 'chat':
+      return <MessageCircle size={size} />
     case 'exams':
       return <CalendarClock size={size} />
     case 'grades':

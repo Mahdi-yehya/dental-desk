@@ -26,7 +26,7 @@ export function courseOptions(semesters: Semester[]): { mine: CodedCourse[]; all
   return { mine, all: codedCourses().filter((c) => !seen.has(c.code)) }
 }
 
-/** The course code a deck's subject most likely means ("Dental Anatomy" → DANT221). */
+/** The course code a subject name most likely means ("Dental Anatomy" → DANT221). */
 export function guessCode(subject: string | undefined, semesters: Semester[]): string | undefined {
   if (!subject) return undefined
   const { mine, all } = courseOptions(semesters)

@@ -11,6 +11,7 @@ import { isTombstone, planMerge, TOMBSTONE, type RemoteRow, type Side } from './
  */
 import { supabase } from './supabase'
 import { removeAllMyFiles } from './files'
+import { removeAllMyPhotos } from '../features/chat/photos'
 export { supabase }
 
 /** Device-only data that shouldn't follow the student around. */
@@ -295,7 +296,7 @@ export async function signOut() {
 export async function deleteAccount() {
   if (!supabase) return notConfigured
   // uploaded files first: storage can't be emptied from the database side
-  const filesError = await removeAllMyFiles()
+  const filesError = (await removeAllMyFiles()) ?? (await removeAllMyPhotos())
   if (filesError) return filesError
   const { error } = await supabase.rpc('delete_my_account')
   if (error) return friendlyError(error)

@@ -6,6 +6,7 @@ import { Brand } from './Brand'
 import { TimerPill } from './TimerPill'
 import { ThemeToggle } from './ThemeToggle'
 import { cn } from '../ui/cn'
+import { UnreadDot } from './UnreadDot'
 
 export function MobileTopBar() {
   const extras = nav.filter((n) => !n.mobile)
@@ -74,8 +75,9 @@ export function BottomNav() {
               {({ isActive }) => (
                 <>
                   {isActive && <motion.span layoutId="bottom-active" className="absolute top-0 h-0.5 w-8 rounded-full bg-brand-500" />}
-                  <span className={cn('transition-all duration-200', isActive ? '-translate-y-0.5 text-brand-600' : 'text-muted')}>
+                  <span className={cn('relative transition-all duration-200', isActive ? '-translate-y-0.5 text-brand-600' : 'text-muted')}>
                     <NavGlyph icon={item.icon} size={20} />
+                    {item.to === '/chat' && <UnreadDot className="absolute -top-0.5 -right-1" />}
                   </span>
                   <span className={cn('text-[10px] font-semibold', isActive ? 'text-brand-700' : 'text-muted')}>{item.label.split(' ')[0]}</span>
                 </>

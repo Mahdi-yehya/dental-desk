@@ -193,7 +193,7 @@ export function SettingsPage() {
       </div>
 
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)} title="Erase everything?">
-        <p className="text-sm text-muted">{synced ? 'All decks, exams, grades and plans will be deleted on every device signed in to your account.' : 'All decks, exams, grades and plans in this browser will be deleted.'} Download a backup first if you might want them back.</p>
+        <p className="text-sm text-muted">{synced ? 'All your exams, grades, notes and plans will be deleted on every device signed in to your account.' : 'All exams, grades, notes and plans in this browser will be deleted.'} Download a backup first if you might want them back.</p>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirmReset(false)}>
             Cancel

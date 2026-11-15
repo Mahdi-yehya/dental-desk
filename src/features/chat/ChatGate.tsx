@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { WifiOff } from 'lucide-react'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { classText } from '../../data/classShare'
+import { chatText } from '../../data/chat'
 import { useSync } from '../../lib/sync'
-import { classAvailable } from './api'
+import { chatAvailable } from './api'
 
 export function useOnline() {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
@@ -20,18 +20,18 @@ export function useOnline() {
   return online
 }
 
-/** Can the class library be reached right now? */
-export function useClassReady() {
+/** Can Chat be reached right now? */
+export function useChatReady() {
   const { userId } = useSync()
   const online = useOnline()
-  if (!classAvailable() || !userId) return { ready: false, reason: classText.signedOut }
-  if (!online) return { ready: false, reason: classText.offline }
+  if (!chatAvailable() || !userId) return { ready: false, reason: chatText.signedOut }
+  if (!online) return { ready: false, reason: chatText.offline }
   return { ready: true, reason: '', userId }
 }
 
-/** Shows its children only when the class library can be reached. */
-export function ClassGate({ children }: { children: ReactNode }) {
-  const { ready, reason } = useClassReady()
+/** Shows its children only when Chat can be reached. */
+export function ChatGate({ children }: { children: ReactNode }) {
+  const { ready, reason } = useChatReady()
   if (!ready) return <EmptyState icon={<WifiOff size={22} />} title="Not available right now" hint={reason} />
   return <>{children}</>
 }

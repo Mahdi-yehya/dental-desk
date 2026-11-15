@@ -5,17 +5,17 @@
 export const privacy = {
   updated: '15 November 2026',
   intro:
-    'This page explains, in plain words, what the app saves, where it’s kept, and who can see it. The short version: your study data is yours, only you can see it, and you can delete it any time.',
+    'This page explains, in plain words, what the app saves, where it’s kept, and who can see it. The short version: your study data is yours and only you can see it. What you post in Chat is the one thing your classmates see. You can delete any of it any time.',
   sections: [
     {
       title: 'What we save',
       points: [
         'Your account: your email address and a password. Your password is stored scrambled (hashed) by our sign-in provider, so nobody, including us, can read it.',
         'Your profile: the name you give and your year.',
-        'What you add to the app: courses, marks and grades, course notes, preclinic requirements, flashcards, exams, to-dos, your weekly schedule, focus-timer sessions, your settings, and your conversation with the grades assistant.',
+        'What you add to the app: courses, marks and grades, course notes, preclinic requirements, exams, to-dos, your weekly schedule, focus-timer sessions, your settings, and your conversation with the grades assistant.',
         'Files you upload to a course (slides, PDFs, photos). Photos are made smaller before upload to save space.',
-        'If you share with your class: the deck’s cards (not your study progress) or the past question, its course, and your name unless you choose to share without it.',
-        'If you turn on reminders: this device’s notification address and your time zone, so we can send exam and flashcard reminders. Turn them off any time in Settings → Reminders.',
+        'What you post in Chat: your questions, past-exam questions, replies and photos, the course they’re in, and your name unless you post anonymously. Which posts are yours is saved separately (see “Who can see it”). If you report a post, we save the report and your reason.',
+        'If you turn on reminders: this device’s notification address and your time zone, so we can send exam reminders and Chat reply alerts. Turn them off any time in Settings → Reminders.',
       ],
     },
     {
@@ -23,18 +23,20 @@ export const privacy = {
       points: [
         'On your device, so the app is fast and works offline.',
         'In your account on Supabase, our database provider, on servers in Frankfurt, Germany (EU). This is what lets your data follow you to your other devices.',
-        'Uploaded files are kept in private storage on Supabase, also in Frankfurt. They’re not on your device; each one opens through a private link that stops working after an hour.',
+        'Uploaded course files are kept in private storage on Supabase, also in Frankfurt. They’re not on your device; each one opens through a private link that stops working after an hour.',
+        'Chat photos are kept on Supabase in Frankfurt too, under random names. Each opens through a long link that can’t be guessed, and that link doesn’t say who posted it. Anyone who has a photo’s link can open it, so only post photos you’d be fine with classmates sharing. Never post patient faces, names or records.',
         'The website itself is delivered by Netlify, and the fonts by Google Fonts. Like any website host, they may briefly log technical details such as your IP address to deliver the page. They don’t receive your study data.',
       ],
     },
     {
       title: 'Who can see it',
       points: [
-        'Only you. The database checks every request and only ever returns your own data to your own account. Other students can’t see anything of yours, including your files.',
-        'The one exception is what you choose to share with your class (a deck or a past question). Every signed-in student can see it straight away, with your name unless you shared without it. Mahdi Yehya can remove anything shared that breaks the rules. Classmates can save a copy of a shared deck. Stop sharing or delete it any time; copies already saved stay with those students.',
+        'Your study data: only you. The database checks every request and only ever returns your own data to your own account. Other students can’t see your grades, notes, files, exams or plans.',
+        'Chat: every signed-in student can read what you post, straight away, with your name. If you post anonymously, classmates see “A classmate” and can’t find out it was you. Mahdi Yehya, who runs the app, can see who wrote an anonymous post, so harassment can be traced.',
+        'Reports: only Mahdi Yehya sees who reported what. When 3 different students report a post or reply, it’s hidden until he checks it. He can remove anything in Chat that breaks the rules.',
         'Mahdi Yehya, who runs the app, has administrator access to the database to keep it working. We don’t look through your content, and we never share it.',
         'The grades assistant runs entirely on your device. Your marks are not sent to any AI service.',
-        'Reminders are sent by our server using your exam dates and how many flashcards are due. Your phone’s notification service (Apple or Google) delivers them.',
+        'Reminders and alerts are sent by our server using your exam dates and replies to your Chat threads. Your phone’s notification service (Apple or Google) delivers them.',
       ],
     },
     {
@@ -49,9 +51,10 @@ export const privacy = {
     {
       title: 'Your choices',
       points: [
-        'Download a copy of everything: Settings → Backup → Download backup. (Uploaded files aren’t in the backup file; open them from the course to save them.)',
+        'Download a copy of everything: Settings → Backup → Download backup. (Uploaded files and Chat posts aren’t in the backup file.)',
+        'Edit or delete anything you posted in Chat from its … menu. Deleting a question that has replies erases your text and photos and leaves “[deleted]”, so the answers others wrote stay.',
         'Sign out to remove your data from a device. It stays safe in your account.',
-        'Delete your account: Settings → Account → Delete account. This permanently erases your account and everything in it, including your files and everything you shared with your class, on every device. It can’t be undone.',
+        'Delete your account: Settings → Account → Delete account. This permanently erases your account and everything in it, including your files and your Chat posts, replies and photos, on every device. It can’t be undone.',
       ],
     },
     {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { ArrowLeft, MessageCircle, Trash2 } from 'lucide-react'
 import { Tabs } from '../../components/ui/Tabs'
 import { Modal } from '../../components/ui/Modal'
 import { Button } from '../../components/ui/Button'
@@ -18,7 +18,7 @@ import { courseDataKeys, dropCourseData, findCourse, removeCourseIn, updateCours
 import { CourseMarks } from './CourseMarks'
 import { NotesTab } from './NotesTab'
 import { RequirementsTab } from './RequirementsTab'
-import { PastQuestionsTab } from '../class/PastQuestionsTab'
+import { cleanCode, isCode } from '../chat/courses'
 
 const isTab = (v: string | null): v is CourseTab => courseTabs.some((t) => t.value === v)
 
@@ -75,6 +75,11 @@ export function CoursePage() {
             {formatMark(course.credits)} credits
             {course.mode === 'marks' && isWeighted(course) && ` · ${formatMark(weightedTotals(course).weight)}% counted`}
           </p>
+          {course.code && isCode(course.code) && (
+            <Link to={`/chat/${cleanCode(course.code)}`} className="group mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 transition-colors hover:text-ink">
+              <MessageCircle size={15} className="transition-transform group-hover:-rotate-12" /> Course chat
+            </Link>
+          )}
         </motion.div>
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.05 }} className="shrink-0 text-right">
           <p className="font-display text-5xl leading-none tabular-nums sm:text-6xl">{pct !== undefined ? `${formatPercent(pct)}%` : band ? band.letter : '—'}</p>
@@ -111,7 +116,6 @@ export function CoursePage() {
           )}
           {tab === 'notes' && <NotesTab courseId={course.id} />}
           {tab === 'requirements' && <RequirementsTab courseId={course.id} />}
-          {tab === 'questions' && <PastQuestionsTab course={course} onSettings={() => setSettings(true)} />}
         </motion.div>
       </AnimatePresence>
 

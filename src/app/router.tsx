@@ -6,9 +6,10 @@ import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { PrivacyPage } from '../features/legal/PrivacyPage'
 import { TodayPage } from '../features/today/TodayPage'
-import { DecksPage } from '../features/flashcards/DecksPage'
-import { DeckPage } from '../features/flashcards/DeckPage'
-import { StudySession } from '../features/flashcards/StudySession'
+import { ChatHome } from '../features/chat/ChatHome'
+import { CourseBoard } from '../features/chat/CourseBoard'
+import { ThreadPage } from '../features/chat/ThreadPage'
+import { ReportedPage } from '../features/chat/ReportedPage'
 import { ExamsPage } from '../features/exams/ExamsPage'
 import { GradesPage } from '../features/grades/GradesPage'
 import { CoursePage } from '../features/course/CoursePage'
@@ -32,9 +33,12 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/today', element: <TodayPage /> },
-          { path: '/flashcards', element: <DecksPage /> },
-          { path: '/flashcards/:deckId', element: <DeckPage /> },
-          { path: '/flashcards/:deckId/study', element: <StudySession /> },
+          { path: '/chat', element: <ChatHome /> },
+          { path: '/chat/reported', element: <ReportedPage /> },
+          { path: '/chat/post/:postId', element: <ThreadPage /> },
+          { path: '/chat/:code', element: <CourseBoard /> },
+          // old links from before Chat
+          { path: '/flashcards/*', element: <Navigate to="/chat" replace /> },
           { path: '/exams', element: <ExamsPage /> },
           { path: '/grades', element: <GradesPage /> },
           { path: '/grades/:courseId', element: <CoursePage /> },

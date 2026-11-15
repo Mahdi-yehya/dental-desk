@@ -14,7 +14,8 @@ export const useFocusSettings = () => usePersistentState<FocusSettings>('focusSe
 /** Read by the send-reminders function on Supabase (synced as the "reminders" key). */
 export interface ReminderPrefs {
   exams: boolean
-  flashcards: boolean
+  /** an alert when someone replies in a Chat thread you're in */
+  chat: boolean
   hour: number
 }
-export const useReminderPrefs = () => usePersistentState<ReminderPrefs>('reminders', { exams: true, flashcards: true, hour: 8 })
+export const useReminderPrefs = () => usePersistentState<ReminderPrefs>('reminders', { exams: true, chat: true, hour: 8 })

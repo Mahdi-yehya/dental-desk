@@ -5,12 +5,12 @@
 export const site = {
   appName: 'Dental Desk',
   shortName: 'Desk',
-  tagline: 'Grades, flashcards and exam planning for dentistry students.',
+  tagline: 'Grades, exam planning and a help chat for dentistry students.',
   /** shown on the privacy page for questions and data requests; empty = hidden */
   contactEmail: 'mahdiyehya234@gmail.com',
 }
 
-export type NavIcon = 'today' | 'flashcards' | 'exams' | 'grades' | 'planner' | 'settings'
+export type NavIcon = 'today' | 'chat' | 'exams' | 'grades' | 'planner' | 'settings'
 
 export interface NavItem {
   to: string
@@ -25,7 +25,7 @@ export interface NavItem {
 export const nav: NavItem[] = [
   { to: '/today', label: 'Today', icon: 'today', mobile: true },
   { to: '/grades', label: 'Grades', icon: 'grades', mobile: true, featured: true },
-  { to: '/flashcards', label: 'Flashcards', icon: 'flashcards', mobile: true },
+  { to: '/chat', label: 'Chat', icon: 'chat', mobile: true },
   { to: '/exams', label: 'Exams & focus', icon: 'exams', mobile: true },
   { to: '/planner', label: 'Planner', icon: 'planner', mobile: true },
   { to: '/settings', label: 'Settings', icon: 'settings', mobile: false },

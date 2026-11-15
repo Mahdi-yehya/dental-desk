@@ -1,10 +1,11 @@
-// Sends exam and flashcard reminders as web push notifications.
-// Called every hour by the database scheduler (with the cron secret), and by the app's
-// "Send a test" button (with the student's sign-in). Each reminder goes out once, at the
-// student's chosen local hour (8 am by default).
+// Sends exam reminders and Chat reply alerts as web push notifications.
+// Called every hour by the database scheduler (with the cron secret), by the database when
+// someone replies in Chat (with the cron secret), and by the app's "Send a test" button
+// (with the student's sign-in). Each exam reminder goes out once, at the student's chosen
+// local hour (8 am by default).
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
-import { localNow, prefsFrom, remindersFor } from './reminders.ts'
+import { localNow, prefsFrom, remindersFor, replyAlert } from './reminders.ts'
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -63,7 +64,7 @@ async function send(device: Device, payload: Record<string, string>) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const secrets = await keys()
-  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string }
 
   // "Send a test" from Settings: only to the signed-in student's own devices
   if (body.action === 'test') {
@@ -73,7 +74,7 @@ Deno.serve(async (req) => {
     const { data: devices } = await admin.from('push_subscriptions').select('*').eq('user_id', data.user.id)
     if (!devices?.length) return json({ results: [], reason: 'no devices' })
     const results = await Promise.all(
-      (devices as Device[]).map((d) => send(d, { title: 'Reminders are on', body: 'This is how your exam and flashcard reminders will look.', url: '/today' })),
+      (devices as Device[]).map((d) => send(d, { title: 'Notifications are on', body: 'This is how your exam reminders and Chat replies will look.', url: '/today' })),
     )
     console.log('test send', JSON.stringify(results))
     return json({ results })
@@ -81,6 +82,34 @@ Deno.serve(async (req) => {
 
   // the hourly run: only the scheduler knows this secret
   if (req.headers.get('x-cron-secret') !== secrets.cron_secret) return json({ error: 'Not allowed' }, 401)
+
+  // a new Chat reply: alert the asker and everyone else who replied, except the person who just wrote
+  if (body.action === 'reply' && body.reply_id) {
+    const { data: reply } = await admin.from('chat_replies').select('id, post_id, body, photos, author_name').eq('id', body.reply_id).maybeSingle()
+    if (!reply) return json({ sent: 0, reason: 'no reply' })
+    const { data: post } = await admin.from('chat_posts').select('id, course_code').eq('id', reply.post_id).single()
+    const [{ data: writer }, { data: asker }, { data: others }] = await Promise.all([
+      admin.from('chat_reply_owners').select('owner_id').eq('reply_id', reply.id).maybeSingle(),
+      admin.from('chat_post_owners').select('owner_id').eq('post_id', reply.post_id).maybeSingle(),
+      admin.from('chat_replies').select('chat_reply_owners(owner_id)').eq('post_id', reply.post_id),
+    ])
+    const people = new Set<string>()
+    if (asker?.owner_id) people.add(asker.owner_id)
+    for (const r of (others ?? []) as { chat_reply_owners: { owner_id: string } | { owner_id: string }[] | null }[]) {
+      const o = r.chat_reply_owners
+      for (const x of Array.isArray(o) ? o : o ? [o] : []) people.add(x.owner_id)
+    }
+    if (writer?.owner_id) people.delete(writer.owner_id)
+    if (!people.size) return json({ sent: 0 })
+    const [{ data: devices }, { data: prefs }] = await Promise.all([
+      admin.from('push_subscriptions').select('*').in('user_id', [...people]),
+      admin.from('user_data').select('user_id, value').eq('key', 'reminders').in('user_id', [...people]),
+    ])
+    const off = new Set((prefs ?? []).filter((p) => !prefsFrom(p.value).chat).map((p) => p.user_id))
+    const alert = replyAlert(reply as { body: string; photos: unknown[]; author_name: string | null }, post!)
+    const results = await Promise.all(((devices ?? []) as Device[]).filter((d) => !off.has(d.user_id)).map((d) => send(d, alert)))
+    return json({ sent: results.filter((r) => r === 'sent').length })
+  }
 
   // maintenance: send a test to every device and report what each push service answered
   if (body.action === 'diagnose') {
@@ -110,7 +139,7 @@ Deno.serve(async (req) => {
     .from('user_data')
     .select('user_id, key, value')
     .in('user_id', [...byUser.keys()])
-    .in('key', ['exams', 'cards', 'reminders'])
+    .in('key', ['exams', 'reminders'])
   const dataByUser = new Map<string, Record<string, unknown>>()
   for (const r of rows ?? []) dataByUser.set(r.user_id, { ...(dataByUser.get(r.user_id) ?? {}), [r.key]: r.value })
 

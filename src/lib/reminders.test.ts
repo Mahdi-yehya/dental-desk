@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysBetween, localNow, prefsFrom, remindersFor } from '../../supabase/functions/send-reminders/reminders'
+import { daysBetween, localNow, prefsFrom, remindersFor, replyAlert } from '../../supabase/functions/send-reminders/reminders'
 
 const exam = (id: string, date: string, title = 'Physiology final') => ({ id, title, subject: 'Physiology', date })
 
@@ -22,18 +22,22 @@ describe('reminders', () => {
     expect(new Set(r.map((x) => x.key)).size).toBe(4)
   })
 
-  it('counts flashcards due today or overdue', () => {
-    const cards = [{ srs: { due: '2026-11-10' } }, { srs: { due: '2026-11-11' } }, { srs: { due: '2026-11-12' } }]
-    expect(remindersFor({ cards }, '2026-11-11')[0].title).toBe('2 flashcards to review today')
-    expect(remindersFor({ cards: [{ srs: { due: '2026-11-12' } }] }, '2026-11-11')).toEqual([])
+  it('respects turned-off reminders and deleted data', () => {
+    const data = { exams: [exam('a', '2026-11-12')] }
+    expect(remindersFor({ ...data, reminders: { exams: false } }, '2026-11-11')).toEqual([])
+    expect(remindersFor(data, '2026-11-11').map((r) => r.url)).toEqual(['/exams'])
+    expect(remindersFor({ exams: { $deleted: true } }, '2026-11-11')).toEqual([])
+    expect(prefsFrom(undefined).hour).toBe(8)
+    expect(prefsFrom(undefined).chat).toBe(true)
+    expect(prefsFrom({ chat: false }).chat).toBe(false)
   })
 
-  it('respects turned-off reminders and deleted data', () => {
-    const data = { exams: [exam('a', '2026-11-12')], cards: [{ srs: { due: '2026-11-11' } }] }
-    expect(remindersFor({ ...data, reminders: { exams: false } }, '2026-11-11').map((r) => r.url)).toEqual(['/flashcards/all/study'])
-    expect(remindersFor({ ...data, reminders: { flashcards: false } }, '2026-11-11').map((r) => r.url)).toEqual(['/exams'])
-    expect(remindersFor({ exams: { $deleted: true }, cards: { $deleted: true } }, '2026-11-11')).toEqual([])
-    expect(prefsFrom(undefined).hour).toBe(8)
+  it('writes reply alerts, keeping anonymous replies anonymous', () => {
+    const post = { id: 'p1', course_code: 'DANT221' }
+    const named = replyAlert({ body: 'Look at the  cusp\nshape', photos: [], author_name: 'Ali' }, post)
+    expect(named).toEqual({ title: 'New reply · DANT221', body: 'Ali: Look at the cusp shape', url: '/chat/post/p1', tag: 'reply:p1' })
+    expect(replyAlert({ body: '', photos: ['x.jpg'], author_name: null }, post).body).toBe('A classmate: sent a photo')
+    expect(replyAlert({ body: 'x'.repeat(200), photos: [], author_name: null }, post).body.length).toBeLessThan(130)
   })
 
   it('works out the local date and hour in Beirut', () => {

@@ -3,7 +3,6 @@ export const courseTabs = [
   { value: 'marks', label: 'Marks' },
   { value: 'notes', label: 'Notes & files' },
   { value: 'requirements', label: 'Requirements' },
-  { value: 'questions', label: 'Questions' },
 ] as const
 
 export type CourseTab = (typeof courseTabs)[number]['value']

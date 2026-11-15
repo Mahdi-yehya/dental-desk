@@ -93,7 +93,7 @@ export function RemindersCard() {
       )}
       {(state === 'off' || state === 'loading') && (
         <>
-          <p className="mb-4 text-sm text-muted">Get a nudge before exams and when flashcards are due.</p>
+          <p className="mb-4 text-sm text-muted">Get a nudge before exams, and when someone replies to you in Chat.</p>
           <Button icon={<Bell size={16} />} onClick={on} disabled={busy || state === 'loading'}>
             {busy ? 'Turning on…' : 'Turn on reminders'}
           </Button>
@@ -121,7 +121,7 @@ export function RemindersCard() {
 
       <div className="mt-4 divide-y divide-line border-t border-line">
         <Switch on={prefs.exams} onChange={(v) => setPrefs({ ...prefs, exams: v })} label="Exams" hint="A week before, 3 days before, the day before, and on the day" />
-        <Switch on={prefs.flashcards} onChange={(v) => setPrefs({ ...prefs, flashcards: v })} label="Flashcards" hint="Once a day when cards are due" />
+        <Switch on={prefs.chat !== false} onChange={(v) => setPrefs({ ...prefs, chat: v })} label="Chat replies" hint="When someone replies in a thread you asked or answered in" />
         <label className="flex items-center justify-between gap-4 py-3">
           <span className="text-sm font-semibold whitespace-nowrap">Send at</span>
           <Select value={prefs.hour} onChange={(e) => setPrefs({ ...prefs, hour: Number(e.target.value) })} className="w-28" aria-label="Reminder time">

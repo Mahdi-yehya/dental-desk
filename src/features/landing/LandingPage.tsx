@@ -1,5 +1,5 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
-import { ArrowRight, CalendarClock, GraduationCap, Layers } from 'lucide-react'
+import { ArrowRight, CalendarClock, GraduationCap, MessageCircle } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMemo, type PointerEvent } from 'react'
 import { site, nav } from '../../data/site'
@@ -8,7 +8,7 @@ import { ThemeToggle } from '../../components/layout/ThemeToggle'
 import { Button } from '../../components/ui/Button'
 import { useIntroDone } from '../../app/introContext'
 import { useExams } from '../exams/store'
-import { dueCards, useCards } from '../flashcards/store'
+import { useThreads } from '../chat/unread'
 import { useSemesters } from '../grades/store'
 import { useSetupDone } from '../setup/store'
 import { useSync } from '../../lib/sync'
@@ -26,21 +26,20 @@ export function LandingPage() {
   const [setupDone] = useSetupDone()
   const account = useSync()
   const [exams] = useExams()
-  const [cards] = useCards()
+  const { unread } = useThreads()
   const [semesters] = useSemesters()
 
   // returning students see their own numbers; new visitors see what each feature does
   const chips = useMemo(() => {
     const today = todayKey()
     const next = exams.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0]
-    const due = dueCards(cards).length
     const g = cgpa(semesters)
     return {
       grades: g === null ? 'Just type a mark' : `CGPA ${formatGpa(g)}`,
       exam: next ? `${next.title} ${relativeDays(daysUntil(next.date)).toLowerCase()}` : 'Countdowns & timer',
-      cards: cards.length ? `${due} card${due === 1 ? '' : 's'} due today` : 'Spaced repetition',
+      chat: unread.length ? `${unread.length} thread${unread.length === 1 ? '' : 's'} with new replies` : 'Ask your class',
     }
-  }, [exams, cards, semesters])
+  }, [exams, unread.length, semesters])
 
   // pointer or finger → tilt, smoothed with springs
   const mx = useMotionValue(0)
@@ -136,10 +135,10 @@ export function LandingPage() {
               className="-top-[10%] -left-[22%] sm:top-[2%] sm:-left-[105%]"
             />
             <FloatingChip
-              to="/flashcards"
-              icon={<Layers size={16} />}
-              label="Flashcards"
-              value={chips.cards}
+              to="/chat"
+              icon={<MessageCircle size={16} />}
+              label="Chat"
+              value={chips.chat}
               depth={150}
               delay={1.25}
               show={ready}

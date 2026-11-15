@@ -4,12 +4,13 @@
  */
 export interface ReminderPrefs {
   exams: boolean
-  flashcards: boolean
+  /** an alert when someone replies in a Chat thread you're in */
+  chat: boolean
   /** local hour, 0–23, when the daily reminders go out */
   hour: number
 }
 
-export const DEFAULT_PREFS: ReminderPrefs = { exams: true, flashcards: true, hour: 8 }
+export const DEFAULT_PREFS: ReminderPrefs = { exams: true, chat: true, hour: 8 }
 
 export interface Reminder {
   /** unique per student, so each reminder is only ever sent once */
@@ -24,9 +25,6 @@ interface Exam {
   title: string
   subject?: string
   date: string
-}
-interface Card {
-  srs?: { due?: string }
 }
 
 const isDeleted = (v: unknown) => typeof v === 'object' && v !== null && (v as { $deleted?: boolean }).$deleted === true
@@ -59,7 +57,7 @@ const EXAM_STEPS: Record<number, (t: string) => string> = {
 }
 
 export function remindersFor(
-  data: { exams?: unknown; cards?: unknown; reminders?: unknown },
+  data: { exams?: unknown; reminders?: unknown },
   today: string,
 ): Reminder[] {
   const prefs: ReminderPrefs = { ...DEFAULT_PREFS, ...(isDeleted(data.reminders) ? {} : ((data.reminders as Partial<ReminderPrefs>) ?? {})) }
@@ -80,21 +78,22 @@ export function remindersFor(
     }
   }
 
-  if (prefs.flashcards && Array.isArray(data.cards)) {
-    const due = (data.cards as Card[]).filter((c) => c?.srs?.due && c.srs.due <= today).length
-    if (due > 0) {
-      out.push({
-        key: `cards:${today}`,
-        title: `${due} flashcard${due === 1 ? '' : 's'} to review today`,
-        body: 'A few minutes now saves hours before the exam.',
-        url: '/flashcards/all/study',
-      })
-    }
-  }
   return out
 }
 
 /** The reminder settings, for checking the hour. */
 export function prefsFrom(reminders: unknown): ReminderPrefs {
   return { ...DEFAULT_PREFS, ...(isDeleted(reminders) || !reminders ? {} : (reminders as Partial<ReminderPrefs>)) }
+}
+
+/** The alert for a new reply in a Chat thread. Anonymous replies stay anonymous. */
+export function replyAlert(reply: { body: string; photos: unknown[]; author_name: string | null }, post: { id: string; course_code: string }) {
+  const who = reply.author_name ?? 'A classmate'
+  const text = reply.body.trim() ? reply.body.trim().replace(/\s+/g, ' ') : 'sent a photo'
+  return {
+    title: `New reply · ${post.course_code}`,
+    body: `${who}: ${text.length > 110 ? `${text.slice(0, 107)}…` : text}`,
+    url: `/chat/post/${post.id}`,
+    tag: `reply:${post.id}`,
+  }
 }

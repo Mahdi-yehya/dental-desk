@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { format } from 'date-fns'
-import { ArrowUpRight, Play, Plus } from 'lucide-react'
+import { ArrowUpRight, MessageCircle, Play, Plus } from 'lucide-react'
 import { Card, CardTitle } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Field'
@@ -12,7 +12,8 @@ import { daysUntil, formatDuration, fromKey, greeting, todayKey, weekdayIndex } 
 import { uid } from '../../lib/id'
 import { useNow } from '../../hooks/useNow'
 import { useExams, useSessions, timer, useTimer } from '../exams/store'
-import { dueCards, useCards, useDecks } from '../flashcards/store'
+import { useThreads } from '../chat/unread'
+import { titleOf } from '../chat/logic'
 import { blockStyle, toMinutes, useBlocks, useTodos } from '../planner/store'
 import { TodoItem } from '../planner/TodoItem'
 import { useSetupDone } from '../setup/store'
@@ -54,7 +55,7 @@ export function TodayPage() {
           <NextExam />
         </Reveal>
         <Reveal className="lg:col-span-5" delay={0.05}>
-          <CardsDue />
+          <ChatReplies />
         </Reveal>
         <Reveal className="lg:col-span-4" delay={0.1}>
           <TodaySchedule />
@@ -114,43 +115,34 @@ function NextExam() {
   )
 }
 
-function CardsDue() {
-  const [cards] = useCards()
-  const [decks] = useDecks()
+/** New replies in the Chat threads you're in. */
+function ChatReplies() {
   const navigate = useNavigate()
-  const due = dueCards(cards)
-  const perDeck = decks
-    .map((d) => ({ deck: d, n: due.filter((c) => c.deckId === d.id).length }))
-    .filter((x) => x.n > 0)
-    .slice(0, 3)
-
+  const { unread, threads } = useThreads()
+  const shown = unread.slice(0, 3)
   return (
     <Card className="flex h-full flex-col">
-      <CardTitle>Flashcards</CardTitle>
+      <CardTitle>Chat</CardTitle>
       <div className="flex items-end gap-3">
-        <p className="font-display text-6xl leading-none text-brand-600 tabular-nums">{due.length}</p>
-        <p className="pb-1 text-sm text-muted">due today</p>
+        <p className="font-display text-6xl leading-none text-brand-600 tabular-nums">{unread.length}</p>
+        <p className="pb-1 text-sm text-muted">{unread.length === 1 ? 'thread with new replies' : 'threads with new replies'}</p>
       </div>
-      {perDeck.length > 0 && (
+      {shown.length > 0 && (
         <ul className="mt-4 space-y-1 text-sm">
-          {perDeck.map(({ deck, n }) => (
-            <li key={deck.id} className="flex justify-between text-muted">
-              <span className="truncate">{deck.name}</span>
-              <span className="font-semibold tabular-nums">{n}</span>
+          {shown.map((t) => (
+            <li key={t.post_id}>
+              <Link to={`/chat/post/${t.post_id}`} className="flex justify-between gap-3 text-muted transition-colors hover:text-ink">
+                <span className="truncate">{t.deleted ? '[deleted]' : titleOf(t.body, 60)}</span>
+                <span className="shrink-0 font-mono text-xs font-semibold">{t.course_code}</span>
+              </Link>
             </li>
           ))}
         </ul>
       )}
       <div className="mt-auto pt-5">
-        {due.length > 0 ? (
-          <Button className="w-full" icon={<Play size={16} />} onClick={() => navigate('/flashcards/all/study')}>
-            Start review
-          </Button>
-        ) : (
-          <Button className="w-full" variant="secondary" onClick={() => navigate('/flashcards')}>
-            {cards.length ? 'All caught up' : 'Make a deck'}
-          </Button>
-        )}
+        <Button className="w-full" variant={unread.length ? 'primary' : 'secondary'} icon={<MessageCircle size={16} />} onClick={() => navigate(shown.length === 1 ? `/chat/post/${shown[0].post_id}` : '/chat')}>
+          {unread.length ? 'Read replies' : threads.length ? 'Open Chat' : 'Ask your class'}
+        </Button>
       </div>
     </Card>
   )

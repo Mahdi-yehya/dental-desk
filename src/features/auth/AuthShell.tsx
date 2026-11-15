@@ -40,7 +40,7 @@ export function AuthShell({ children, brandSide = 'left' }: { children: ReactNod
             <ToothIcon size={72} className="mb-8 text-on-brand/90" />
             <p className="font-display text-5xl leading-[1.05] tracking-tight">{signup ? 'Your year, in one place.' : 'Dentistry, organized.'}</p>
             <p className="mt-4 max-w-sm text-on-brand/80">
-              {signup ? 'Grades from your marks, flashcards that remember for you, and every exam in one place.' : site.tagline}
+              {signup ? 'Grades from your marks, every exam in one place, and a class chat to ask for help.' : site.tagline}
             </p>
           </motion.div>
         </AnimatePresence>

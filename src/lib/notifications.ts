@@ -3,7 +3,7 @@ import { isInstalled, isIOS } from './install'
 
 /**
  * Reminder notifications (web push). The phone gives us an address to deliver to;
- * the send-reminders function on Supabase uses it for exam and flashcard reminders.
+ * the send-reminders function on Supabase uses it for exam reminders and Chat reply alerts.
  */
 export type PushState = 'loading' | 'needs-install' | 'unsupported' | 'blocked' | 'off' | 'on'
 

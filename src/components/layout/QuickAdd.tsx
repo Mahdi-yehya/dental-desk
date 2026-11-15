@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { CalendarClock, GraduationCap, Layers, ListTodo, Plus } from 'lucide-react'
+import { CalendarClock, GraduationCap, ListTodo, Plus } from 'lucide-react'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
-import { Input, Label, Select, Textarea } from '../ui/Field'
+import { Input, Label } from '../ui/Field'
 import { cn } from '../ui/cn'
 import { openAssistant } from '../../lib/ui'
 import { showToast } from '../../lib/toast'
@@ -12,25 +12,24 @@ import { uid } from '../../lib/id'
 import { ExamForm } from '../../features/exams/ExamForm'
 import { useExams } from '../../features/exams/store'
 import { useTodos } from '../../features/planner/store'
-import { makeCard, useCards, useDecks } from '../../features/flashcards/store'
 
-type Sheet = 'exam' | 'todo' | 'card' | null
+type Sheet = 'exam' | 'todo' | null
 
 const actions = [
   { id: 'mark', label: 'Mark', icon: GraduationCap },
   { id: 'exam', label: 'Exam', icon: CalendarClock },
   { id: 'todo', label: 'To-do', icon: ListTodo },
-  { id: 'card', label: 'Flashcard', icon: Layers },
 ] as const
 
-/** Floating + on every page: add a mark, exam, to-do or flashcard without going anywhere. */
+/** Floating + on every page: add a mark, exam or to-do without going anywhere. */
 export function QuickAdd() {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [sheet, setSheet] = useState<Sheet>(null)
   const [, setExams] = useExams()
 
-  if (pathname.endsWith('/study')) return null
+  // a Chat thread has its own reply box at the bottom
+  if (pathname.startsWith('/chat/post/')) return null
 
   const pick = (id: (typeof actions)[number]['id']) => {
     setOpen(false)
@@ -89,9 +88,6 @@ export function QuickAdd() {
       <Modal open={sheet === 'todo'} onClose={() => setSheet(null)} title="New to-do">
         <TodoForm onDone={() => setSheet(null)} />
       </Modal>
-      <Modal open={sheet === 'card'} onClose={() => setSheet(null)} title="New flashcard">
-        <CardForm onDone={() => setSheet(null)} />
-      </Modal>
     </>
   )
 }
@@ -117,59 +113,6 @@ function TodoForm({ onDone }: { onDone: () => void }) {
       </Label>
       <Button type="submit" className="w-full" disabled={!text.trim()}>
         Add to-do
-      </Button>
-    </form>
-  )
-}
-
-function CardForm({ onDone }: { onDone: () => void }) {
-  const [decks, setDecks] = useDecks()
-  const [, setCards] = useCards()
-  const [deckId, setDeckId] = useState(decks[decks.length - 1]?.id ?? 'new')
-  const [deckName, setDeckName] = useState('')
-  const [front, setFront] = useState('')
-  const [back, setBack] = useState('')
-  const isNew = deckId === 'new'
-  const valid = front.trim() && back.trim() && (!isNew || deckName.trim())
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (!valid) return
-    let id = deckId
-    if (isNew) {
-      id = uid()
-      setDecks((d) => [...d, { id, name: deckName.trim(), createdAt: Date.now() }])
-    }
-    setCards((c) => [...c, makeCard(id, front.trim(), back.trim())])
-    onDone()
-    showToast('Flashcard added')
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-4">
-      <Label label="Deck">
-        <Select value={deckId} onChange={(e) => setDeckId(e.target.value)}>
-          {decks.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-          <option value="new">New deck…</option>
-        </Select>
-      </Label>
-      {isNew && (
-        <Label label="New deck name">
-          <Input value={deckName} onChange={(e) => setDeckName(e.target.value)} placeholder="e.g. Enamel histology" />
-        </Label>
-      )}
-      <Label label="Front">
-        <Textarea autoFocus={!isNew} value={front} onChange={(e) => setFront(e.target.value)} placeholder="Question" className="min-h-20" />
-      </Label>
-      <Label label="Back">
-        <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Answer" className="min-h-20" />
-      </Label>
-      <Button type="submit" className="w-full" disabled={!valid}>
-        Add card
       </Button>
     </form>
   )
