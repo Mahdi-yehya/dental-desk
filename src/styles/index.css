@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* dark: follows the site theme switch (the .dark class), not only the system setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Enamel: warm ivory surfaces, deep charcoal as the main colour */
+  --color-brand-50: #f3eee5;
+  --color-brand-100: #ece5d8;
+  --color-brand-200: #ded4c3;
+  --color-brand-300: #c3b6a1;
+  --color-brand-400: #9c8f7b;
+  --color-brand-500: #2b2723;
+  --color-brand-600: #1f1c19;
+  --color-brand-700: #4e463c;
+  --color-brand-800: #2b2723;
+  /* text and icons on the main colour */
+  --color-on-brand: #fffdf8;
+
+  --color-paper: #f7f3ec;
+  --color-surface: #fffdf8;
+  --color-ink: #1c1a17;
+  --color-muted: #786f64;
+  --color-line: #e7e0d3;
+  --color-tooth-line: #dcd3c4;
+  --color-scrim: rgb(28 26 23 / 0.3);
+
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(31 26 27 / 0.04), 0 8px 24px -12px rgb(31 26 27 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(31 26 27 / 0.05), 0 18px 40px -16px rgb(31 26 27 / 0.22);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Dark theme: same single rose accent, darker neutrals. Set by the theme switch in Settings. */
+:root.dark {
+  color-scheme: dark;
+  /* warm charcoal surfaces, the enamel white becomes the main colour */
+  --color-paper: #141311;
+  --color-surface: #1d1b19;
+  --color-ink: #f2eee8;
+  --color-muted: #a39c92;
+  --color-line: #33302c;
+  --color-tooth-line: #4a4540;
+  --color-scrim: rgb(0 0 0 / 0.55);
+
+  --color-brand-50: #25221f;
+  --color-brand-100: #2f2b27;
+  --color-brand-200: #45403a;
+  --color-brand-300: #6e665c;
+  --color-brand-400: #a39a8c;
+  --color-brand-500: #ece4d6;
+  --color-brand-600: #fffdf8;
+  --color-brand-700: #e2d9ca;
+  --color-brand-800: #f3eee5;
+  --color-on-brand: #1c1a17;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 18px 40px -16px rgb(0 0 0 / 0.7);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-brand-200);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* number boxes: no spinner arrows, so decimals like 17.5 fit */
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
