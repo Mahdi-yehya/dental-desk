@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { format } from 'date-fns'
-import { ArrowUpRight, MessageCircle, Play, Plus } from 'lucide-react'
+import { ArrowUpRight, Lightbulb, MessageCircle, Play, Plus } from 'lucide-react'
 import { Card, CardTitle } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Field'
@@ -22,6 +22,9 @@ import { firstName, useProfile } from '../profile/store'
 import { useSemesters } from '../grades/store'
 import { useRequirementsFor } from '../course/store'
 import { doneCount, dueSoon } from '../course/requirements'
+import { FeedbackForm } from '../feedback/FeedbackForm'
+import { feedbackText } from '../../data/feedback'
+import { Modal } from '../../components/ui/Modal'
 
 export function TodayPage() {
   const now = new Date()
@@ -71,6 +74,8 @@ export function TodayPage() {
         </Reveal>
         <RequirementsDue />
       </div>
+
+      <FeedbackLink />
     </>
   )
 }
@@ -289,5 +294,21 @@ function RequirementsDue() {
         </ul>
       </Card>
     </Reveal>
+  )
+}
+
+/** A quiet way in to feedback, at the end of Today. */
+function FeedbackLink() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-10 text-center">
+      <button onClick={() => setOpen(true)} className="group inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-ink">
+        <Lightbulb size={16} className="transition-transform group-hover:-rotate-12" /> {feedbackText.todayLink}
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title={feedbackText.title}>
+        <p className="-mt-2 mb-4 text-sm text-muted">{feedbackText.intro}</p>
+        <FeedbackForm onSent={() => setOpen(false)} showHistory={false} />
+      </Modal>
+    </div>
   )
 }

@@ -9,10 +9,10 @@ export function UnreadDot({ className }: { className?: string }) {
   return <Dot show={unread.length > 0} label={`${unread.length} with new replies`} className={className} />
 }
 
-/** A dot on Admin in the menu when something in Chat was reported. */
+/** A dot on Admin in the menu when something was reported or new feedback came in. */
 export function ReportsDot({ className }: { className?: string }) {
   const n = useReportCount()
-  return <Dot show={n > 0} label={`${n} reported`} className={className} />
+  return <Dot show={n > 0} label={`${n} waiting`} className={className} />
 }
 
 function Dot({ show, label, className }: { show: boolean; label: string; className?: string }) {

@@ -15,6 +15,7 @@ export const privacy = {
         'What you add to the app: courses, marks and grades, course notes, preclinic requirements, exams, to-dos, your weekly schedule, focus-timer sessions, your settings, and your conversation with the grades assistant.',
         'Files you upload to a course (slides, PDFs, photos). Photos are made smaller before upload to save space.',
         'What you post in Chat: your questions, replies, live chat messages and photos, the course they’re in, and your name (on questions and replies you can post anonymously instead; live chat messages always show your name). Which questions and replies are yours is saved separately (see “Who can see it”). If you report something, we save the report and your reason.',
+        'Feedback you send: your message, what kind it is (idea, problem, other), the kind of device you were on (like “iPhone”), and your account, so Mahdi Yehya can follow up. Only he sees it.',
         'If you turn on reminders: this device’s notification address and your time zone, so we can send exam reminders, Chat reply alerts and the occasional important announcement. Turn any of them off in Settings → Reminders.',
       ],
     },

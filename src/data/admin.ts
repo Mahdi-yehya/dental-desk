@@ -2,7 +2,7 @@
 export const adminText = {
   eyebrow: 'Admin',
   title: 'Run the app',
-  tabs: { overview: 'Overview', students: 'Students', moderation: 'Moderation', announcements: 'Announcements' },
+  tabs: { overview: 'Overview', students: 'Students', moderation: 'Moderation', announcements: 'Announcements', feedback: 'Feedback' },
   overview: {
     students: 'Students',
     newWeek: 'New this week',

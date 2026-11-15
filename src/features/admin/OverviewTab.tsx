@@ -1,22 +1,25 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowUpRight, Flag, VolumeX } from 'lucide-react'
+import { ArrowUpRight, Flag, Lightbulb, VolumeX } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Card, CardTitle } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { adminText } from '../../data/admin'
 import { overview, type Overview } from './api'
 import { ColumnChart } from './ColumnChart'
+import { newFeedbackCount } from '../feedback/api'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
 /** The numbers: students, activity, and Chat per day. */
-export function OverviewTab({ onOpen }: { onOpen: (tab: 'moderation' | 'students') => void }) {
+export function OverviewTab({ onOpen }: { onOpen: (tab: 'moderation' | 'students' | 'feedback') => void }) {
   const [data, setData] = useState<Overview>()
   const [failed, setFailed] = useState(false)
+  const [feedback, setFeedback] = useState(0)
   const load = () => {
     setFailed(false)
+    newFeedbackCount().then(setFeedback).catch(() => {})
     overview()
       .then(setData)
       .catch(() => setFailed(true))
@@ -57,8 +60,14 @@ export function OverviewTab({ onOpen }: { onOpen: (tab: 'moderation' | 'students
 
   return (
     <div className="space-y-4">
-      {(data.reports > 0 || data.muted > 0) && (
+      {(data.reports > 0 || data.muted > 0 || feedback > 0) && (
         <div className="flex flex-wrap gap-2">
+          {feedback > 0 && (
+            <button onClick={() => onOpen('feedback')} className="group inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand-500 px-3.5 py-2 text-sm font-semibold text-on-brand transition-transform active:scale-95">
+              <Lightbulb size={15} /> {feedback} new feedback
+              <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
+          )}
           {data.reports > 0 && (
             <button onClick={() => onOpen('moderation')} className="group inline-flex cursor-pointer items-center gap-2 rounded-xl bg-ink px-3.5 py-2 text-sm font-semibold text-paper transition-transform active:scale-95">
               <Flag size={15} /> {data.reports} report{data.reports === 1 ? '' : 's'} to check

@@ -1,15 +1,17 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { reportCount } from '../chat/api'
+import { newFeedbackCount } from '../feedback/api'
 import { useAdmin } from '../chat/admin'
 
-/** How many Chat reports are waiting, for the dot on the admin's menu item. Admin only; refreshed when the app comes back into view. */
+/** Chat reports plus new feedback waiting, for the dot on the admin's menu item. Admin only; refreshed when the app comes back into view. */
 let count = 0
 let started = false
 const listeners = new Set<() => void>()
 
 export async function refreshReports() {
   try {
-    count = await reportCount()
+    const [r, f] = await Promise.all([reportCount(), newFeedbackCount().catch(() => 0)])
+    count = r + f
     listeners.forEach((l) => l())
   } catch {
     // offline: keep the last count

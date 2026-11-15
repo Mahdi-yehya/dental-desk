@@ -18,6 +18,8 @@ import { useProfile, YEARS } from '../profile/store'
 import { cn } from '../../components/ui/cn'
 import { AccountCard } from './AccountCard'
 import { RemindersCard } from './RemindersCard'
+import { FeedbackForm } from '../feedback/FeedbackForm'
+import { feedbackText } from '../../data/feedback'
 import { useSync } from '../../lib/sync'
 
 export function SettingsPage() {
@@ -102,6 +104,11 @@ export function SettingsPage() {
 
         <AccountCard />
         <RemindersCard />
+        <Card id="feedback">
+          <CardTitle>{feedbackText.title}</CardTitle>
+          <p className="-mt-1 mb-4 text-sm text-muted">{feedbackText.intro}</p>
+          <FeedbackForm />
+        </Card>
         <Card>
           <CardTitle>Subjects</CardTitle>
           <div className="flex flex-wrap gap-2">
