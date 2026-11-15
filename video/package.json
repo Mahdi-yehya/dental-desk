@@ -5,7 +5,9 @@
   "scripts": {
     "studio": "remotion studio --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing",
     "render": "remotion render src/index.ts DemoVideo out/dental-desk-demo.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing",
-    "render:vertical": "remotion render src/index.ts DemoVertical out/dental-desk-demo-vertical.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing"
+    "render:vertical": "remotion render src/index.ts DemoVertical out/dental-desk-demo-vertical.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing",
+    "render:lb": "remotion render src/index.ts DemoVideoLB out/dental-desk-demo-lebanese.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing",
+    "render:vertical:lb": "remotion render src/index.ts DemoVerticalLB out/dental-desk-demo-vertical-lebanese.mp4 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --chrome-mode=chrome-for-testing"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",

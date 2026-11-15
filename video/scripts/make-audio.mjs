@@ -25,6 +25,22 @@ async function call(path, body) {
   return res
 }
 
+// search ElevenLabs' public voice library, e.g. --library "lebanese"
+const libAt = process.argv.indexOf('--library')
+if (libAt > -1) {
+  const q = new URLSearchParams({ page_size: '40', language: 'ar', search: process.argv[libAt + 1] ?? '' })
+  const { voices } = await (await call(`/v1/shared-voices?${q}`)).json()
+  for (const v of voices) console.log(`${v.public_owner_id} ${v.voice_id}  ${v.name} | ${v.gender} ${v.age ?? ''} | accent: ${v.accent} | ${v.use_case ?? ''} | used ${v.cloned_by_count ?? 0}x | ${(v.description ?? '').slice(0, 80)}`)
+  process.exit(0)
+}
+// add a library voice to this account: --add <public_owner_id> <voice_id> <name>
+const addAt = process.argv.indexOf('--add')
+if (addAt > -1) {
+  const [owner, id, name] = process.argv.slice(addAt + 1)
+  const r = await (await call(`/v1/voices/add/${owner}/${id}`, { new_name: name })).json()
+  console.log('added as', r.voice_id)
+  process.exit(0)
+}
 if (process.argv.includes('--voices')) {
   const { voices } = await (await call('/v1/voices')).json()
   for (const v of voices) console.log(`${v.voice_id}  ${v.name}  (${v.labels?.gender ?? ''} ${v.labels?.accent ?? ''} ${v.labels?.description ?? ''})`)
@@ -41,13 +57,21 @@ async function save(folder, file, make) {
   console.log(`made  ${folder}/${file}`)
 }
 
-for (const line of plan.voiceover) {
-  await save('voiceover', line.file, () => {
+// --lang lb makes the Lebanese voiceover (into public/voiceover-lb) instead of the English one
+const lb = process.argv.includes('--lang') && process.argv[process.argv.indexOf('--lang') + 1] === 'lb'
+const voice = lb ? plan.voice_lb : plan.voice
+const lines = lb ? plan.voiceover_lb : plan.voiceover
+if (!voice.id) {
+  console.error('No voice id for this language in audio.json')
+  process.exit(1)
+}
+for (const line of lines) {
+  await save(lb ? 'voiceover-lb' : 'voiceover', line.file, () => {
     spent += line.text.length
-    return call(`/v1/text-to-speech/${plan.voice.id}?output_format=mp3_44100_128`, {
+    return call(`/v1/text-to-speech/${voice.id}?output_format=mp3_44100_128`, {
       text: line.text,
-      model_id: plan.voice.model,
-      voice_settings: plan.voice.settings,
+      model_id: voice.model,
+      voice_settings: voice.settings,
     })
   })
 }

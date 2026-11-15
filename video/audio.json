@@ -79,5 +79,54 @@
       "text": "calm minimal ambient music bed, soft warm pads, light, no drums, seamless loop",
       "loop": true
     }
+  ],
+  "voice_lb": {
+    "name": "Lebanese voice picked by Mahdi",
+    "id": "tUXHogBOJVTxEBz7fSle",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.45,
+      "similarity_boost": 0.8,
+      "style": 0.2,
+      "use_speaker_boost": true,
+      "speed": 1.1
+    }
+  },
+  "voiceover_lb": [
+    {
+      "scene": "hook",
+      "file": "vo-hook.mp3",
+      "text": "إعرف بالزبط شو لازمك تجيب بالـ final."
+    },
+    {
+      "scene": "problem",
+      "file": "vo-problem.mp3",
+      "text": "العلامات، الـ requirements، مواعيد الـ exams… هلّق كلّن بمكان واحد."
+    },
+    {
+      "scene": "grades",
+      "file": "vo-grades.mp3",
+      "text": "زيد علامتك، وبتشوف الـ grade تبعك عم يتغيّر دغري. وبتعرف شو لازمك بالـ final، لكل grade."
+    },
+    {
+      "scene": "requirements",
+      "file": "vo-requirements.mp3",
+      "text": "وعلّم على كل preclinic requirement، بس الدكتور يمضيلك ياه."
+    },
+    {
+      "scene": "chat",
+      "file": "vo-chat.mp3",
+      "text": "علقت بشي؟ إسأل صفّك."
+    },
+    {
+      "scene": "install",
+      "file": "vo-install.mp3",
+      "text": "حطّو عالـ home screen، وبيصير متل أي app."
+    },
+    {
+      "scene": "end",
+      "file": "vo-end.mp3",
+      "text": "Dental Desk. ببلاش، لكل طلاب طب الأسنان."
+    }
   ]
 }
