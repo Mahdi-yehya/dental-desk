@@ -16,7 +16,7 @@ import { InstallCard } from './InstallCard'
 import { site } from '../../data/site'
 import { useProfile, YEARS } from '../profile/store'
 import { cn } from '../../components/ui/cn'
-import { AccountCard } from './AccountCard'
+import { AccountActions, AccountCard } from './AccountCard'
 import { RemindersCard } from './RemindersCard'
 import { FeedbackForm } from '../feedback/FeedbackForm'
 import { feedbackText } from '../../data/feedback'
@@ -198,6 +198,8 @@ export function SettingsPage() {
           </AnimatePresence>
         </Card>
       </div>
+
+      <AccountActions />
 
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)} title="Erase everything?">
         <p className="text-sm text-muted">{synced ? 'All your exams, grades, notes and plans will be deleted on every device signed in to your account.' : 'All exams, grades, notes and plans in this browser will be deleted.'} Download a backup first if you might want them back.</p>

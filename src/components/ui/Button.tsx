@@ -1,7 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from './cn'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive'
 type Size = 'sm' | 'md' | 'lg'
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,7 +14,10 @@ const variants: Record<Variant, string> = {
   primary: 'bg-brand-500 text-on-brand hover:bg-brand-600 shadow-[0_6px_16px_-8px_rgb(28_26_23/0.45)]',
   secondary: 'bg-surface text-ink border border-line hover:border-brand-300 hover:text-brand-700',
   ghost: 'text-muted hover:text-ink hover:bg-brand-50',
-  danger: 'text-brand-700 hover:bg-brand-50 border border-transparent hover:border-brand-200',
+  /** red outline: sign out, delete */
+  danger: 'text-danger-700 border border-danger-200 bg-surface hover:bg-danger-50 hover:border-danger-600',
+  /** solid red: the final "yes, delete" */
+  destructive: 'bg-danger-600 text-white hover:brightness-110 shadow-[0_6px_16px_-8px_rgb(201_42_42/0.55)]',
 }
 
 const sizes: Record<Size, string> = {

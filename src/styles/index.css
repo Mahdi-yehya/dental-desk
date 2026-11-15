@@ -16,6 +16,11 @@
   --color-brand-800: #2b2723;
   /* text and icons on the main colour */
   --color-on-brand: #fffdf8;
+  /* red, only for actions that can't be undone (sign out, delete) */
+  --color-danger-50: #fdecec;
+  --color-danger-200: #f5c2c2;
+  --color-danger-600: #c92a2a;
+  --color-danger-700: #a51f1f;
 
   --color-paper: #f7f3ec;
   --color-surface: #fffdf8;
@@ -69,6 +74,10 @@ textarea,
   --color-brand-700: #e2d9ca;
   --color-brand-800: #f3eee5;
   --color-on-brand: #1c1a17;
+  --color-danger-50: #2c1717;
+  --color-danger-200: #5c2626;
+  --color-danger-600: #e5484d;
+  --color-danger-700: #ff7b7b;
 
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 18px 40px -16px rgb(0 0 0 / 0.7);
