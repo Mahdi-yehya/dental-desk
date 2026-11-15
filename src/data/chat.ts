@@ -73,6 +73,26 @@ export const chatText = {
   failed: 'Couldn’t reach Chat. Check your connection and try again.',
 }
 
+/**
+ * The rules every student agrees to before using Chat. Bump `version` when they change,
+ * so everyone sees and agrees to the new ones.
+ */
+export const chatCode = {
+  version: 1,
+  title: 'Chat rules',
+  intro: 'Chat is for helping each other. A few rules keep it that way:',
+  rules: [
+    { title: 'No patient information', text: 'No faces, names, charts, X-rays or anything else that could identify a patient.' },
+    { title: 'Be kind', text: 'No insults, harassment or making fun of anyone’s question. Every question is a fair question.' },
+    { title: 'Keep it about studying', text: 'No spam, ads or selling.' },
+    { title: 'No cheating', text: 'Don’t share questions or answers from an exam while it’s still going on.' },
+    { title: 'Anonymous isn’t untraceable', text: 'Classmates can’t see who posted anonymously, but the person who runs the app can.' },
+  ],
+  outro: 'Posts that break the rules are removed, and accounts that keep breaking them can be removed too.',
+  agree: 'I agree',
+  link: 'Chat rules',
+}
+
 export const chatRules = {
   maxPhotos: 4,
   photoMaxPx: 1600,

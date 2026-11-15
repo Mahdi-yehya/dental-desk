@@ -6,6 +6,8 @@ import { ThemeToggle } from '../../components/layout/ThemeToggle'
 import { Reveal } from '../../components/ui/Reveal'
 import { privacy } from '../../data/privacy'
 import { site } from '../../data/site'
+import { chatCode } from '../../data/chat'
+import { RulesList } from '../chat/ChatRules'
 
 /** Public page: what the app stores, where, who can see it, and how to delete it. */
 export function PrivacyPage() {
@@ -55,6 +57,15 @@ export function PrivacyPage() {
             </Reveal>
           ))}
 
+          <Reveal>
+            <section className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
+              <h2 className="font-display text-2xl">{chatCode.title}</h2>
+              <p className="mt-3 mb-4 text-sm text-muted">{chatCode.intro}</p>
+              <RulesList />
+              <p className="mt-4 text-xs text-muted">{chatCode.outro}</p>
+            </section>
+          </Reveal>
+
           {site.contactEmail && (
             <Reveal>
               <section className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
@@ -71,10 +82,11 @@ export function PrivacyPage() {
           )}
         </div>
 
-        <p className="mt-10 text-center text-xs text-muted">
-          <Link to="/" className="hover:text-ink">
+        <p className="mt-10 text-center text-xs leading-relaxed text-muted">
+          <Link to="/" className="font-semibold hover:text-ink">
             {site.appName}
           </Link>
+          <span className="block">{site.disclaimer}</span>
         </p>
       </main>
     </div>

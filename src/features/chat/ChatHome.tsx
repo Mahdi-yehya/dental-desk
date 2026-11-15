@@ -15,13 +15,23 @@ import { courseOptions, type CodedCourse } from './courses'
 import { isUnread, timeAgo, titleOf } from './logic'
 import { useThreads } from './unread'
 import { useRooms } from './LiveRoom'
+import { RulesLink } from './ChatRules'
 
 /** Chat's front door: threads you're in, your courses, then every course. */
 export function ChatHome() {
   const { admin } = useAdmin()
   return (
     <>
-      <PageHeader eyebrow={chatText.home.eyebrow} title={chatText.home.title} action={admin ? <ReportedLink /> : undefined} />
+      <PageHeader
+        eyebrow={chatText.home.eyebrow}
+        title={chatText.home.title}
+        action={
+          <div className="flex items-center gap-4">
+            <RulesLink />
+            {admin && <ReportedLink />}
+          </div>
+        }
+      />
       <ChatGate>
         <Home />
       </ChatGate>

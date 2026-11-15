@@ -8,6 +8,8 @@ export const site = {
   tagline: 'Grades, exam planning and a help chat for dentistry students.',
   /** shown on the privacy page for questions and data requests; empty = hidden */
   contactEmail: 'mahdiyehya234@gmail.com',
+  /** shown on the front page and the privacy page */
+  disclaimer: 'An independent student project. Not affiliated with or endorsed by Beirut Arab University.',
 }
 
 export type NavIcon = 'today' | 'chat' | 'exams' | 'grades' | 'planner' | 'settings'

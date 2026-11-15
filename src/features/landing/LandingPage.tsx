@@ -184,6 +184,7 @@ export function LandingPage() {
             Privacy
           </Link>
         </nav>
+        <p className="max-w-xs text-[11px] leading-snug text-muted/80">{site.disclaimer}</p>
       </motion.footer>
     </div>
   )

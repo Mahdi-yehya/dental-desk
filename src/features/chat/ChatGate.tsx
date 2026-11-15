@@ -4,6 +4,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { chatText } from '../../data/chat'
 import { useSync } from '../../lib/sync'
 import { chatAvailable } from './api'
+import { RulesGate } from './ChatRules'
 
 export function useOnline() {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
@@ -33,5 +34,10 @@ export function useChatReady() {
 export function ChatGate({ children }: { children: ReactNode }) {
   const { ready, reason } = useChatReady()
   if (!ready) return <EmptyState icon={<WifiOff size={22} />} title="Not available right now" hint={reason} />
-  return <>{children}</>
+  return (
+    <>
+      <RulesGate />
+      {children}
+    </>
+  )
 }
