@@ -38,7 +38,7 @@ export async function turnOnReminders(): Promise<string | undefined> {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return 'Notifications weren’t allowed. You can allow them in your browser or phone settings.'
   const reg = await registration()
-  if (!reg) return 'Reminders only work on the live app (dent-desk.netlify.app), not this test version.'
+  if (!reg) return 'Reminders only work on the live app (thedentaldesk.app), not this test version.'
   const { data: key, error: keyError } = await supabase.rpc('vapid_public_key')
   if (keyError || !key) return 'Couldn’t reach the reminder service. Try again in a moment.'
   try {

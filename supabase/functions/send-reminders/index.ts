@@ -37,7 +37,7 @@ async function keys() {
     s.vapid_public = k.publicKey
     s.vapid_private = k.privateKey
   }
-  webpush.setVapidDetails('https://dent-desk.netlify.app', s.vapid_public, s.vapid_private)
+  webpush.setVapidDetails('https://thedentaldesk.app', s.vapid_public, s.vapid_private)
   return s
 }
 
