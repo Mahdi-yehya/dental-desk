@@ -7,7 +7,7 @@ import { updatePassword, useSync } from '../../lib/sync'
 import { AuthShell } from './AuthShell'
 import { PasswordInput } from './PasswordInput'
 
-/** Opened from the reset email: the link signs the student in, then they choose a new password. */
+/** After the reset code: the code signed the student in, now they choose a new password. */
 export function ResetPasswordPage() {
   const sync = useSync()
   const navigate = useNavigate()
@@ -34,8 +34,8 @@ export function ResetPasswordPage() {
         <p className="text-sm text-muted">One moment…</p>
       ) : !sync.userId ? (
         <>
-          <h1 className="font-display text-4xl tracking-tight">Link expired</h1>
-          <p className="mt-2 text-sm text-muted">This reset link is no longer valid. Ask for a new one.</p>
+          <h1 className="font-display text-4xl tracking-tight">Reset expired</h1>
+          <p className="mt-2 text-sm text-muted">Ask for a new code from the sign-in page.</p>
           <Link to="/login" className="mt-6 inline-block text-sm font-semibold text-brand-700 hover:underline">
             Back to sign in
           </Link>

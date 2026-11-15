@@ -266,6 +266,13 @@ export async function verifySignupCode(email: string, code: string) {
   return friendlyError(error)
 }
 
+/** The 6-digit code from the password reset email. Signs the student in so they can choose a new password. */
+export async function verifyResetCode(email: string, code: string) {
+  if (!supabase) return notConfigured
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' })
+  return friendlyError(error)
+}
+
 export async function signIn(email: string, password: string) {
   if (!supabase) return notConfigured
   const { error } = await supabase.auth.signInWithPassword({ email, password })
@@ -280,7 +287,7 @@ export async function resendConfirmation(email: string) {
 
 export async function sendPasswordReset(email: string) {
   if (!supabase) return notConfigured
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset-password` })
+  const { error } = await supabase.auth.resetPasswordForEmail(email)
   return friendlyError(error)
 }
 

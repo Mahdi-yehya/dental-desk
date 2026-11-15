@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 
 /** Email links that were already used or expired come back as #error=… in the address. */
 function linkProblem(): string {
@@ -20,13 +20,13 @@ import { ArrowLeft, MailCheck } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Input, Label } from '../../components/ui/Field'
 import { Tabs } from '../../components/ui/Tabs'
-import { NOT_CONFIRMED, resendConfirmation, sendPasswordReset, signIn, signUp, useSync, verifySignupCode } from '../../lib/sync'
+import { NOT_CONFIRMED, resendConfirmation, sendPasswordReset, signIn, signUp, useSync, verifyResetCode, verifySignupCode } from '../../lib/sync'
 import { CodeInput } from './CodeInput'
 import { AuthShell } from './AuthShell'
 import { PasswordInput } from './PasswordInput'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 
-type Mode = 'signin' | 'signup' | 'forgot' | 'confirm' | 'reset-sent'
+type Mode = 'signin' | 'signup' | 'forgot' | 'confirm' | 'reset-code'
 
 const emailOk = (e: string) => /^\S+@\S+\.\S+$/.test(e.trim())
 
@@ -46,8 +46,10 @@ export function LoginPage() {
   const [codeBad, setCodeBad] = useState(false)
   const [linkNote] = useState(linkProblem)
   const desktop = useMediaQuery('(min-width: 1024px)')
+  const resetting = useRef(false)
 
-  if (sync.userId) return <Navigate to={next} replace />
+  // a right reset code signs the student in: stay on the way to choosing a new password
+  if (sync.userId && !resetting.current) return <Navigate to={next} replace />
 
   const switchTo = (m: Mode) => {
     setMode(m)
@@ -65,7 +67,7 @@ export function LoginPage() {
       setBusy(true)
       const err = await sendPasswordReset(email.trim())
       setBusy(false)
-      return err ? setError(err) : setMode('reset-sent')
+      return err ? setError(err) : setMode('reset-code')
     }
     if (mode === 'signup' && !name.trim()) return setError('Add your name.')
     if (password.length < 8) return setError(mode === 'signup' ? 'Use at least 8 characters for the password.' : 'Wrong email or password.')
@@ -93,7 +95,7 @@ export function LoginPage() {
 
   const resend = async () => {
     setBusy(true)
-    const err = await resendConfirmation(email.trim())
+    const err = mode === 'reset-code' ? await sendPasswordReset(email.trim()) : await resendConfirmation(email.trim())
     setBusy(false)
     setCode('')
     setCodeBad(false)
@@ -105,14 +107,17 @@ export function LoginPage() {
     setBusy(true)
     setError('')
     setNote('')
-    const err = await verifySignupCode(email.trim(), value)
+    const reset = mode === 'reset-code'
+    resetting.current = reset
+    const err = reset ? await verifyResetCode(email.trim(), value) : await verifySignupCode(email.trim(), value)
     setBusy(false)
     if (err) {
+      resetting.current = false
       setCodeBad(true)
       setCode('')
       return setError(err)
     }
-    navigate(next, { replace: true })
+    navigate(reset ? '/reset-password' : next, { replace: true })
   }
 
   return (
@@ -192,20 +197,20 @@ export function LoginPage() {
             <>
               <BackLink onClick={() => switchTo('signin')} />
               <h1 className="font-display text-4xl tracking-tight">Reset your password</h1>
-              <p className="mt-2 text-sm text-muted">We’ll email you a link to choose a new one.</p>
+              <p className="mt-2 text-sm text-muted">We’ll email you a code to choose a new one.</p>
               <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
                 <Label label="Email">
                   <Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" autoFocus />
                 </Label>
                 {error && <p role="alert" className="text-sm text-brand-700">{error}</p>}
                 <Button type="submit" size="lg" className="w-full" disabled={busy}>
-                  {busy ? 'Sending…' : 'Email me a reset link'}
+                  {busy ? 'Sending…' : 'Email me a code'}
                 </Button>
               </form>
             </>
           )}
 
-          {mode === 'confirm' && (
+          {(mode === 'confirm' || mode === 'reset-code') && (
             <div className="text-center">
               <motion.div
                 initial={{ scale: 0.6, opacity: 0 }}
@@ -217,7 +222,8 @@ export function LoginPage() {
               </motion.div>
               <h1 className="mt-6 font-display text-4xl tracking-tight">Enter your code</h1>
               <p className="mt-3 text-sm text-muted">
-                We sent a 6-digit code to <span className="font-semibold text-ink">{email}</span>. Check spam if it’s not there.
+                {mode === 'reset-code' ? 'To reset your password, enter the 6-digit code we sent to ' : 'We sent a 6-digit code to '}
+                <span className="font-semibold text-ink">{email}</span>. Check spam if it’s not there.
               </p>
               <div className="mt-8">
                 <CodeInput
@@ -254,27 +260,6 @@ export function LoginPage() {
             </div>
           )}
 
-          {mode === 'reset-sent' && (
-            <div className="text-center">
-              <motion.div
-                initial={{ scale: 0.6, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', damping: 14 }}
-                className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"
-              >
-                <MailCheck size={28} />
-              </motion.div>
-              <h1 className="mt-6 font-display text-4xl tracking-tight">Check your email</h1>
-              <p className="mt-3 text-sm text-muted">
-                We sent a password reset link to{' '}
-                <span className="font-semibold text-ink">{email}</span>. Open it on this device. Check spam if it’s not there.
-              </p>
-              {note && <p className="mt-3 text-sm text-muted">{note}</p>}
-              <button onClick={() => switchTo('signin')} className="mt-6 block w-full cursor-pointer text-sm font-semibold text-brand-700 hover:underline">
-                Back to sign in
-              </button>
-            </div>
-          )}
         </motion.div>
       </AnimatePresence>
     </AuthShell>
