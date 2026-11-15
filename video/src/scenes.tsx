@@ -64,7 +64,7 @@ export function Problem({ length }: { length: number }) {
   const { fps } = useVideoConfig()
   const vertical = isVertical()
   const out = interpolate(frame, [length - 10, length], [1, 0], clamp)
-  const gather = spring({ frame: frame - 46, fps, config: { damping: 18, stiffness: 120 } })
+  const gather = spring({ frame: frame - 34, fps, config: { damping: 18, stiffness: 120 } })
   const chips = [
     { t: 'Marks in your notes app', x: vertical ? -180 : -520, y: vertical ? -330 : -210, r: -5 },
     { t: 'Requirements on paper', x: vertical ? 170 : 470, y: vertical ? -150 : -140, r: 4 },
@@ -74,7 +74,7 @@ export function Problem({ length }: { length: number }) {
   return (
     <AbsoluteFill style={{ background: c.paper, alignItems: 'center', justifyContent: 'center', opacity: out, fontFamily: sans }}>
       {chips.map((ch, i) => {
-        const s = i * 6
+        const s = i * 4
         const o = fadeIn(frame, s, 10) * (1 - gather)
         return (
           <div
@@ -435,5 +435,165 @@ export function EndCard() {
       </div>
       <p style={{ fontSize: vertical ? 30 : 26, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: c.brand400, margin: '30px 0 0', opacity: fadeIn(frame, 30) }}>Try it free · for dentistry students</p>
     </AbsoluteFill>
+  )
+}
+
+/* ------------------------------------------------------------------ 7. Install: Safari → Share → Add to Home Screen → Add → icon on the home screen */
+export function InstallScene({ length }: { length: number }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const scale = phoneScale()
+  const T = { tapShare: 16, sheetIn: 20, tapA2HS: 42, dialog: 46, tapAdd: 60, home: 76, pop: 82 }
+  const sheet = interpolate(frame, [T.sheetIn, T.sheetIn + 12], [0, 1], { ...clamp, easing: easeOut })
+  const dialog = interpolate(frame, [T.dialog, T.dialog + 10], [0, 1], { ...clamp, easing: easeOut })
+  const home = interpolate(frame, [T.home, T.home + 8], [0, 1], { ...clamp, easing: easeOut })
+  const pop = spring({ frame: frame - T.pop, fps, config: { damping: 11, stiffness: 160 } })
+  const sheetTop = 374
+  const rows = [
+    { icon: 'copy', t: 'Copy' },
+    { icon: 'book', t: 'Add to Reading List' },
+    { icon: 'star', t: 'Add to Favourites' },
+    { icon: 'plusSquare', t: 'Add to Home Screen' },
+  ] as const
+  const AppIcon = ({ size, radius }: { size: number; radius: number }) => (
+    <div style={{ width: size, height: size, borderRadius: radius, background: c.paper, border: `1px solid ${c.line}`, display: 'grid', placeItems: 'center' }}>
+      <div style={{ width: size * 0.62, height: size * 0.62, borderRadius: radius * 0.6, background: c.brand500, display: 'grid', placeItems: 'center' }}>
+        <Tooth size={size * 0.3} color={c.onBrand} />
+      </div>
+    </div>
+  )
+  const others = [
+    { i: 'phone', l: 'Phone' },
+    { i: 'mail', l: 'Mail' },
+    { i: 'camera', l: 'Camera' },
+    { i: 'image', l: 'Photos' },
+    { i: 'clock', l: 'Clock' },
+    { i: 'map', l: 'Maps' },
+    { i: 'music', l: 'Music' },
+    { i: 'calendar', l: 'Calendar' },
+    { i: 'settings', l: 'Settings' },
+    { i: 'compass', l: 'Safari' },
+  ] as const
+  const tones = ['#e9e2d6', '#ddd4c6', '#efe9df', '#d6ccbc']
+
+  const phone = (
+    <Phone scale={scale}>
+      {/* the site open in Safari */}
+      <AppHeader />
+      <div style={{ padding: '18px 18px 0' }}>
+        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', color: c.brand400, margin: 0 }}>SUNDAY 15 NOVEMBER · YEAR 2</p>
+        <p style={{ fontFamily: display, fontSize: 34, lineHeight: 1.05, margin: '8px 0 0' }}>
+          Good morning, <span style={{ color: c.brand400 }}>Lara</span>
+        </p>
+        <div style={{ marginTop: 18, borderRadius: 24, background: c.brand500, color: c.onBrand, padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <div>
+            <p style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.14em', opacity: 0.8, margin: 0 }}>NEXT EXAM</p>
+            <p style={{ fontFamily: display, fontSize: 22, margin: '26px 0 0' }}>Pathology midterm</p>
+            <p style={{ fontSize: 12, opacity: 0.8, margin: '4px 0 0' }}>Pathology · Wed 18 Nov</p>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <p style={{ fontFamily: display, fontSize: 64, lineHeight: 1, margin: 0 }}>3</p>
+            <p style={{ fontSize: 11, fontWeight: 700, opacity: 0.8, margin: 0 }}>days left</p>
+          </div>
+        </div>
+        <Card style={{ marginTop: 12, padding: '16px 18px' }}>
+          <p style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.14em', color: c.muted, margin: 0 }}>REQUIREMENTS DUE SOON</p>
+          <p style={{ fontSize: 14, fontWeight: 700, margin: '10px 0 0' }}>Full metal crown preparation</p>
+          <p style={{ fontSize: 12, color: c.muted, margin: '3px 0 0' }}>FPRO223 · due in 5 days · 1/3</p>
+        </Card>
+      </div>
+      {/* Safari's bottom bar */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 100, background: '#f2efe9', borderTop: `1px solid ${c.line}` }}>
+        <div style={{ margin: '10px 14px 0', height: 40, borderRadius: 14, background: c.surface, border: `1px solid ${c.line}`, display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 600 }}>thedentaldesk.app</div>
+        <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: 10, color: c.ink }}>
+          {(['chevronLeft', 'chevronRight', 'share', 'book', 'tabs'] as const).map((i) => (
+            <span key={i} style={{ transform: `scale(${i === 'share' ? interpolate(frame, [T.tapShare - 2, T.tapShare + 2, T.tapShare + 6], [1, 0.85, 1], clamp) : 1})` }}>
+              <Icon name={i} size={22} width={1.8} color={i === 'chevronRight' ? c.brand300 : c.ink} />
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* the share sheet */}
+      <div style={{ position: 'absolute', inset: 0, background: `rgb(28 26 23 / ${0.28 * sheet})`, opacity: sheet > 0 ? 1 : 0 }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: sheetTop, bottom: 0, background: '#f2efe9', borderRadius: '24px 24px 0 0', padding: '18px 16px', transform: `translateY(${(1 - sheet) * 480}px)` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <AppIcon size={46} radius={12} />
+          <div>
+            <p style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>Dental Desk</p>
+            <p style={{ fontSize: 12.5, color: c.muted, margin: '2px 0 0' }}>thedentaldesk.app</p>
+          </div>
+        </div>
+        <div style={{ height: 1, background: c.line, margin: '16px 0 14px' }} />
+        <div style={{ background: c.surface, borderRadius: 14, overflow: 'hidden' }}>
+          {rows.map((r, i) => {
+            const hit = r.t === 'Add to Home Screen' && frame >= T.tapA2HS - 2 && frame < T.dialog + 4
+            return (
+              <div key={r.t} style={{ height: 54, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', borderTop: i ? `1px solid ${c.line}` : 'none', fontSize: 15.5, fontWeight: r.t === 'Add to Home Screen' ? 700 : 500, background: hit ? c.brand100 : 'transparent' }}>
+                {r.t}
+                <Icon name={r.icon} size={20} width={1.7} />
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* "Add to Home Screen" confirm */}
+      <div style={{ position: 'absolute', inset: 0, top: 54, background: '#f2efe9', borderRadius: '24px 24px 0 0', transform: `translateY(${(1 - dialog) * 800}px)`, padding: '0 16px' }}>
+        <div style={{ height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 15.5 }}>
+          <span style={{ color: c.muted }}>Cancel</span>
+          <span style={{ fontWeight: 700 }}>Add to Home Screen</span>
+          <span style={{ fontWeight: 800, transform: `scale(${interpolate(frame, [T.tapAdd - 2, T.tapAdd + 2, T.tapAdd + 6], [1, 0.85, 1], clamp)})` }}>Add</span>
+        </div>
+        <div style={{ background: c.surface, borderRadius: 14, padding: 14, display: 'flex', gap: 14, alignItems: 'center', marginTop: 8 }}>
+          <AppIcon size={60} radius={14} />
+          <div style={{ flex: 1 }}>
+            <p style={{ fontSize: 16, fontWeight: 600, margin: 0, paddingBottom: 8, borderBottom: `1px solid ${c.line}` }}>Dental Desk</p>
+            <p style={{ fontSize: 13, color: c.muted, margin: '8px 0 0' }}>https://thedentaldesk.app</p>
+          </div>
+        </div>
+        <p style={{ fontSize: 12.5, color: c.muted, margin: '10px 4px 0', lineHeight: 1.4 }}>An icon will be added to your Home Screen so you can quickly open this website.</p>
+      </div>
+
+      {/* the home screen */}
+      <div style={{ position: 'absolute', inset: 0, opacity: home, background: `linear-gradient(170deg, ${c.paper} 0%, ${c.brand100} 55%, ${c.brand200} 100%)`, padding: '70px 18px 0' }}>
+        <span style={{ position: 'absolute', left: 30, top: 13, fontSize: 15, fontWeight: 700 }}>9:41</span>
+        <span style={{ position: 'absolute', left: (390 - 110) / 2, top: 8, width: 110, height: 30, borderRadius: 16, background: '#16140f' }} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', rowGap: 26, justifyItems: 'center' }}>
+          {others.slice(0, 7).map((a, i) => (
+            <div key={a.l} style={{ textAlign: 'center' }}>
+              <div style={{ width: 62, height: 62, borderRadius: 16, background: tones[i % 4], display: 'grid', placeItems: 'center', color: c.brand700 }}>
+                <Icon name={a.i} size={26} width={1.7} />
+              </div>
+              <p style={{ fontSize: 11.5, fontWeight: 600, color: c.ink, margin: '6px 0 0' }}>{a.l}</p>
+            </div>
+          ))}
+          <div style={{ textAlign: 'center', transform: `scale(${pop})`, opacity: pop > 0.02 ? 1 : 0 }}>
+            <div style={{ boxShadow: `0 0 0 ${interpolate(frame, [T.pop, T.pop + 18], [0, 10], clamp)}px rgb(43 39 35 / ${interpolate(frame, [T.pop, T.pop + 18], [0.25, 0], clamp)})`, borderRadius: 16 }}>
+              <AppIcon size={62} radius={16} />
+            </div>
+            <p style={{ fontSize: 11.5, fontWeight: 700, color: c.ink, margin: '6px 0 0' }}>Dental Desk</p>
+          </div>
+        </div>
+        <div style={{ position: 'absolute', left: 14, right: 14, bottom: 14, height: 88, borderRadius: 30, background: 'rgb(255 253 248 / 0.7)', display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
+          {others.slice(7).concat([{ i: 'chat', l: 'Messages' } as never]).map((a, i) => (
+            <div key={a.l} style={{ width: 60, height: 60, borderRadius: 16, background: tones[(i + 1) % 4], display: 'grid', placeItems: 'center', color: c.brand700 }}>
+              <Icon name={a.i} size={26} width={1.7} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <Tap x={195} y={814} at={T.tapShare} />
+      <Tap x={195} y={sheetTop + 18 + 46 + 31 + 3 * 54 + 27} at={T.tapA2HS} />
+      <Tap x={350} y={82} at={T.tapAdd} />
+    </Phone>
+  )
+  return (
+    <FeatureScene
+      length={length}
+      caption={<Caption step="04 · On your phone" title="Add it to your home screen." sub={"iPhone: Share → Add to Home Screen.\nAndroid: ⋮ → Install app."} />}
+      phone={phone}
+    />
   )
 }

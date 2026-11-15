@@ -8,3 +8,6 @@ _reference/
 
 # demo video renders
 video/out
+# ElevenLabs key for the demo video audio, never committed
+video/.env
+.env

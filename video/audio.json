@@ -1,0 +1,83 @@
+{
+  "voice": {
+    "name": "Sarah",
+    "id": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "voiceover": [
+    {
+      "scene": "hook",
+      "file": "vo-hook.mp3",
+      "text": "Know exactly what you need on the final."
+    },
+    {
+      "scene": "problem",
+      "file": "vo-problem.mp3",
+      "text": "Marks, requirements, exam dates. Finally, all in one place."
+    },
+    {
+      "scene": "grades",
+      "file": "vo-grades.mp3",
+      "text": "Add a mark, and your grade updates instantly. Then see what the final needs, for every letter."
+    },
+    {
+      "scene": "requirements",
+      "file": "vo-requirements.mp3",
+      "text": "Tick off every preclinic requirement as it's signed."
+    },
+    {
+      "scene": "chat",
+      "file": "vo-chat.mp3",
+      "text": "Stuck on something? Ask your class."
+    },
+    {
+      "scene": "install",
+      "file": "vo-install.mp3",
+      "text": "Add it to your home screen, and it works like an app."
+    },
+    {
+      "scene": "end",
+      "file": "vo-end.mp3",
+      "text": "Dental Desk. Free, for dentistry students."
+    }
+  ],
+  "sfx": [
+    {
+      "file": "tap.mp3",
+      "seconds": 0.5,
+      "text": "soft UI tap on a phone screen, short, clean, close mic"
+    },
+    {
+      "file": "whoosh.mp3",
+      "seconds": 1,
+      "text": "quick airy whoosh for a scene transition, subtle"
+    },
+    {
+      "file": "pop.mp3",
+      "seconds": 1,
+      "text": "gentle positive notification pop, soft and warm"
+    },
+    {
+      "file": "typing.mp3",
+      "seconds": 1,
+      "text": "two soft taps on a phone keyboard"
+    },
+    {
+      "file": "chime.mp3",
+      "seconds": 2,
+      "text": "short uplifting chime for an app logo reveal, warm and clean"
+    },
+    {
+      "file": "bed.mp3",
+      "seconds": 22,
+      "text": "calm minimal ambient music bed, soft warm pads, light, no drums, seamless loop",
+      "loop": true
+    }
+  ]
+}
