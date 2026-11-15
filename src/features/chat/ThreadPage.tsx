@@ -13,6 +13,7 @@ import { showToast } from '../../lib/toast'
 import { useProfile } from '../profile/store'
 import { createReply, deletePost, deleteReply, editReply, getPost, listReplies, mine, restore, whoWrote, type ChatPost, type ChatReply, type ReportTarget } from './api'
 import { useAdmin } from './admin'
+import { MutedNotice, useMyMute } from './mute'
 import { ChatGate, useChatReady } from './ChatGate'
 import { Byline, Confirm, ItemMenu, PhotoGrid, PhotoPicker, ReportSheet, ease, type MenuAction } from './parts'
 import { PostComposer } from './PostComposer'
@@ -35,6 +36,7 @@ function Thread() {
   const navigate = useNavigate()
   const { userId } = useChatReady()
   const { admin } = useAdmin()
+  const mute = useMyMute()
   const [post, setPost] = useState<ChatPost | null>()
   const [replies, setReplies] = useState<ChatReply[]>([])
   const [own, setOwn] = useState<{ posts: Set<string>; replies: Set<string> }>({ posts: new Set(), replies: new Set() })
@@ -226,6 +228,8 @@ function Thread() {
 
       {post.deleted ? (
         <p className="mt-6 text-center text-sm text-muted">{chatText.reply.closed}</p>
+      ) : mute ? (
+        <MutedNotice mute={mute} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:left-64 lg:pb-3" />
       ) : (
         <ReplyBox
           postId={post.id}

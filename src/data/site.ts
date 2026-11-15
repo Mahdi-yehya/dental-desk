@@ -12,7 +12,7 @@ export const site = {
   disclaimer: 'An independent student project. Not affiliated with or endorsed by Beirut Arab University.',
 }
 
-export type NavIcon = 'today' | 'chat' | 'exams' | 'grades' | 'planner' | 'settings'
+export type NavIcon = 'today' | 'chat' | 'exams' | 'grades' | 'planner' | 'settings' | 'admin'
 
 export interface NavItem {
   to: string
@@ -22,6 +22,8 @@ export interface NavItem {
   mobile: boolean
   /** the raised button in the middle of the mobile bar */
   featured?: boolean
+  /** only the admin sees it */
+  adminOnly?: boolean
 }
 
 export const nav: NavItem[] = [
@@ -30,5 +32,6 @@ export const nav: NavItem[] = [
   { to: '/chat', label: 'Chat', icon: 'chat', mobile: true },
   { to: '/exams', label: 'Exams & focus', icon: 'exams', mobile: true },
   { to: '/planner', label: 'Planner', icon: 'planner', mobile: true },
+  { to: '/admin', label: 'Admin', icon: 'admin', mobile: false, adminOnly: true },
   { to: '/settings', label: 'Settings', icon: 'settings', mobile: false },
 ]

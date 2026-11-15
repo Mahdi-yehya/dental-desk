@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowUpRight, Flag, MessageCircle, MessagesSquare, Search } from 'lucide-react'
+import { ArrowUpRight, MessageCircle, MessagesSquare, Search } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Input } from '../../components/ui/Field'
 import { Reveal } from '../../components/ui/Reveal'
 import { cn } from '../../components/ui/cn'
 import { chatText } from '../../data/chat'
 import { useSemesters } from '../grades/store'
-import { courseStats, reportCount } from './api'
-import { useAdmin } from './admin'
+import { courseStats } from './api'
 import { ChatGate } from './ChatGate'
 import { courseOptions, type CodedCourse } from './courses'
 import { isUnread, timeAgo, titleOf } from './logic'
@@ -19,7 +18,6 @@ import { RulesLink } from './ChatRules'
 
 /** Chat's front door: threads you're in, your courses, then every course. */
 export function ChatHome() {
-  const { admin } = useAdmin()
   return (
     <>
       <PageHeader
@@ -28,7 +26,6 @@ export function ChatHome() {
         action={
           <div className="flex items-center gap-4">
             <RulesLink />
-            {admin && <ReportedLink />}
           </div>
         }
       />
@@ -36,20 +33,6 @@ export function ChatHome() {
         <Home />
       </ChatGate>
     </>
-  )
-}
-
-function ReportedLink() {
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    reportCount().then(setN).catch(() => {})
-  }, [])
-  return (
-    <Link to="/chat/reported" className="group inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-semibold transition-colors hover:border-brand-300">
-      <Flag size={15} className="text-muted transition-transform group-hover:-rotate-12" />
-      {chatText.reported.link}
-      {n > 0 && <span className="rounded-full bg-brand-500 px-1.5 text-[11px] font-bold text-on-brand tabular-nums">{n}</span>}
-    </Link>
   )
 }
 

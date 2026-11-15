@@ -6,10 +6,12 @@ import { Brand } from './Brand'
 import { TimerPill } from './TimerPill'
 import { ThemeToggle } from './ThemeToggle'
 import { cn } from '../ui/cn'
-import { UnreadDot } from './UnreadDot'
+import { ReportsDot, UnreadDot } from './UnreadDot'
+import { useAdmin } from '../../features/chat/admin'
 
 export function MobileTopBar() {
-  const extras = nav.filter((n) => !n.mobile)
+  const { admin } = useAdmin()
+  const extras = nav.filter((n) => !n.mobile && (!n.adminOnly || admin))
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 lg:hidden">
       <Brand />
@@ -21,10 +23,11 @@ export function MobileTopBar() {
             to={item.to}
             aria-label={item.label}
             className={({ isActive }) =>
-              cn('flex size-9 items-center justify-center rounded-xl transition-colors', isActive ? 'bg-surface text-brand-600 shadow-soft' : 'text-muted')
+              cn('relative flex size-9 items-center justify-center rounded-xl transition-colors', isActive ? 'bg-surface text-brand-600 shadow-soft' : 'text-muted')
             }
           >
             <NavGlyph icon={item.icon} size={18} />
+            {item.adminOnly && <ReportsDot className="absolute top-1 right-1" />}
           </NavLink>
         ))}
         <ThemeToggle className="ml-1 size-9 shadow-none" />

@@ -16,6 +16,8 @@ export interface ReminderPrefs {
   exams: boolean
   /** an alert when someone replies in a Chat thread you're in */
   chat: boolean
+  /** an alert when the admin sends an important announcement */
+  announcements: boolean
   hour: number
 }
-export const useReminderPrefs = () => usePersistentState<ReminderPrefs>('reminders', { exams: true, chat: true, hour: 8 })
+export const useReminderPrefs = () => usePersistentState<ReminderPrefs>('reminders', { exams: true, chat: true, announcements: true, hour: 8 })

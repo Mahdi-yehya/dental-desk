@@ -9,7 +9,7 @@ import { TodayPage } from '../features/today/TodayPage'
 import { ChatHome } from '../features/chat/ChatHome'
 import { CourseBoard } from '../features/chat/CourseBoard'
 import { ThreadPage } from '../features/chat/ThreadPage'
-import { ReportedPage } from '../features/chat/ReportedPage'
+import { AdminPage } from '../features/admin/AdminPage'
 import { ExamsPage } from '../features/exams/ExamsPage'
 import { GradesPage } from '../features/grades/GradesPage'
 import { CoursePage } from '../features/course/CoursePage'
@@ -34,7 +34,8 @@ export const router = createBrowserRouter([
         children: [
           { path: '/today', element: <TodayPage /> },
           { path: '/chat', element: <ChatHome /> },
-          { path: '/chat/reported', element: <ReportedPage /> },
+          { path: '/chat/reported', element: <Navigate to="/admin?tab=moderation" replace /> },
+          { path: '/admin', element: <AdminPage /> },
           { path: '/chat/post/:postId', element: <ThreadPage /> },
           { path: '/chat/:code', element: <CourseBoard view="questions" /> },
           { path: '/chat/:code/live', element: <CourseBoard view="live" /> },

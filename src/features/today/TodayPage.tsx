@@ -13,6 +13,7 @@ import { uid } from '../../lib/id'
 import { useNow } from '../../hooks/useNow'
 import { useExams, useSessions, timer, useTimer } from '../exams/store'
 import { useThreads } from '../chat/unread'
+import { AnnouncementBanner } from '../announcements/AnnouncementBanner'
 import { titleOf } from '../chat/logic'
 import { blockStyle, toMinutes, useBlocks, useTodos } from '../planner/store'
 import { TodoItem } from '../planner/TodoItem'
@@ -49,6 +50,8 @@ export function TodayPage() {
           )}
         </motion.h1>
       </header>
+
+      <AnnouncementBanner />
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
         <Reveal className="lg:col-span-7">

@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Check, Flag, RotateCcw, Trash2 } from 'lucide-react'
-import { PageHeader } from '../../components/ui/PageHeader'
+import { Check, Flag, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { chatText } from '../../data/chat'
-import { useSync } from '../../lib/sync'
 import { showToast } from '../../lib/toast'
 import { deleteMessage, deletePost, deleteReply, listReports, restore, type ChatMessage, type ChatPost, type ChatReply, type ReportRow } from './api'
-import { useAdmin } from './admin'
-import { ChatGate } from './ChatGate'
+import { refreshReports } from '../admin/useReports'
 import { timeAgo } from './logic'
 import { ease, PhotoGrid } from './parts'
 
@@ -22,26 +19,8 @@ interface Group {
   reasons: { reason: string | null; at: string }[]
 }
 
-/** Admin only: everything students reported, grouped per post or reply, with Remove and Show again. */
-export function ReportedPage() {
-  const { admin } = useAdmin()
-  const { userId } = useSync()
-  if (!userId) return <Navigate to="/chat" replace />
-  if (!admin) return <EmptyState icon={<Flag size={22} />} title="Only for the admin" />
-  return (
-    <>
-      <Link to="/chat" className="group mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink">
-        <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" /> {chatText.title}
-      </Link>
-      <PageHeader eyebrow="Chat" title={chatText.reported.title} />
-      <ChatGate>
-        <Queue />
-      </ChatGate>
-    </>
-  )
-}
-
-function Queue() {
+/** Everything reported, grouped per item. Also shown in the admin page's Moderation tab. */
+export function ReportedQueue() {
   const [groups, setGroups] = useState<Group[]>()
   const [failed, setFailed] = useState(false)
 
@@ -56,6 +35,7 @@ function Queue() {
   const done = (key: string, msg: string) => {
     setGroups((gs) => gs?.filter((g) => g.key !== key))
     showToast(msg)
+    refreshReports()
   }
   const keep = async (g: Group) => {
     try {

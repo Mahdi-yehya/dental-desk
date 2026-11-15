@@ -15,7 +15,7 @@ export const privacy = {
         'What you add to the app: courses, marks and grades, course notes, preclinic requirements, exams, to-dos, your weekly schedule, focus-timer sessions, your settings, and your conversation with the grades assistant.',
         'Files you upload to a course (slides, PDFs, photos). Photos are made smaller before upload to save space.',
         'What you post in Chat: your questions, replies, live chat messages and photos, the course they’re in, and your name (on questions and replies you can post anonymously instead; live chat messages always show your name). Which questions and replies are yours is saved separately (see “Who can see it”). If you report something, we save the report and your reason.',
-        'If you turn on reminders: this device’s notification address and your time zone, so we can send exam reminders and Chat reply alerts. Turn them off any time in Settings → Reminders.',
+        'If you turn on reminders: this device’s notification address and your time zone, so we can send exam reminders, Chat reply alerts and the occasional important announcement. Turn any of them off in Settings → Reminders.',
       ],
     },
     {
@@ -34,7 +34,8 @@ export const privacy = {
         'Your study data: only you. The database checks every request and only ever returns your own data to your own account. Other students can’t see your grades, notes, files, exams or plans.',
         'Chat: every signed-in student can read what you post, straight away, with your name. In Questions you can post anonymously: classmates see “A classmate” and can’t find out it was you. Mahdi Yehya, who runs the app, can see who wrote an anonymous post, so harassment can be traced. Live chat messages always show your name.',
         'Reports: only Mahdi Yehya sees who reported what. When 3 different students report a question, reply or message, it’s hidden until he checks it. He can remove anything in Chat that breaks the rules.',
-        'Mahdi Yehya, who runs the app, has administrator access to the database to keep it working. We don’t look through your content, and we never share it.',
+        'Mahdi Yehya, who runs the app, has administrator access to the database to keep it working. His admin page shows each student’s name, email, year, when they joined, when their account last saved something, and how many Chat posts they’ve made, plus app-wide totals. It never shows your grades, notes, files, exams or plans. We don’t look through your content, and we never share it.',
+        'If you break the Chat rules, you can be muted from posting in Chat for a while. You’ll see why and until when, and you can still read Chat and use everything else.',
         'The grades assistant runs entirely on your device. Your marks are not sent to any AI service.',
         'Reminders and alerts are sent by our server using your exam dates and replies to your Chat threads. Your phone’s notification service (Apple or Google) delivers them.',
       ],

@@ -1,7 +1,7 @@
-// Sends exam reminders and Chat reply alerts as web push notifications.
+// Sends exam reminders, Chat reply alerts and announcements as web push notifications.
 // Called every hour by the database scheduler (with the cron secret), by the database when
-// someone replies in Chat (with the cron secret), and by the app's "Send a test" button
-// (with the student's sign-in). Each exam reminder goes out once, at the student's chosen
+// someone replies in Chat (with the cron secret), by the app's "Send a test" button
+// (with the student's sign-in), and by the admin page for announcements (with the admin's sign-in). Each exam reminder goes out once, at the student's chosen
 // local hour (8 am by default).
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
@@ -64,7 +64,7 @@ async function send(device: Device, payload: Record<string, string>) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const secrets = await keys()
-  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string }
 
   // "Send a test" from Settings: only to the signed-in student's own devices
   if (body.action === 'test') {
@@ -78,6 +78,27 @@ Deno.serve(async (req) => {
     )
     console.log('test send', JSON.stringify(results))
     return json({ results })
+  }
+
+  // an announcement: only the admin can send one, to everyone who hasn't turned announcement alerts off
+  if (body.action === 'announce' && body.announcement_id) {
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+    const { data } = await admin.auth.getUser(token)
+    if (!data.user) return json({ error: 'Sign in first' }, 401)
+    const { data: isAdmin } = await admin.from('admins').select('user_id').eq('user_id', data.user.id).maybeSingle()
+    if (!isAdmin) return json({ error: 'Not allowed' }, 403)
+    const { data: a } = await admin.from('announcements').select('id, body').eq('id', body.announcement_id).maybeSingle()
+    if (!a) return json({ error: 'No such announcement' }, 404)
+    const [{ data: devices }, { data: prefs }] = await Promise.all([
+      admin.from('push_subscriptions').select('*'),
+      admin.from('user_data').select('user_id, value').eq('key', 'reminders'),
+    ])
+    const off = new Set((prefs ?? []).filter((p) => !prefsFrom(p.value).announcements).map((p) => p.user_id))
+    const text = a.body.length > 160 ? `${a.body.slice(0, 157)}…` : a.body
+    const results = await Promise.all(
+      ((devices ?? []) as Device[]).filter((d) => !off.has(d.user_id)).map((d) => send(d, { title: 'Dental Desk', body: text, url: '/today', tag: `announce:${a.id}` })),
+    )
+    return json({ sent: results.filter((r) => r === 'sent').length, devices: results.length })
   }
 
   // the hourly run: only the scheduler knows this secret

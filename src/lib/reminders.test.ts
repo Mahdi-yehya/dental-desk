@@ -30,6 +30,8 @@ describe('reminders', () => {
     expect(prefsFrom(undefined).hour).toBe(8)
     expect(prefsFrom(undefined).chat).toBe(true)
     expect(prefsFrom({ chat: false }).chat).toBe(false)
+    expect(prefsFrom(undefined).announcements).toBe(true)
+    expect(prefsFrom({ announcements: false }).announcements).toBe(false)
   })
 
   it('writes reply alerts, keeping anonymous replies anonymous', () => {

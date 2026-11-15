@@ -15,6 +15,7 @@ import { showToast } from '../../lib/toast'
 import { useProfile } from '../profile/store'
 import { deleteMessage, listMessages, restore, roomStats, sendMessage, type ChatMessage, type ReportTarget } from './api'
 import { useAdmin } from './admin'
+import { MutedNotice, refreshMute, useMyMute } from './mute'
 import { clock, groupMessages, roomUnread } from './logic'
 import { Confirm, ItemMenu, PhotoGrid, PhotoPicker, ReportSheet, ease, type MenuAction } from './parts'
 import { removePhotos, uploadPhotos } from './photos'
@@ -77,6 +78,7 @@ export function LiveRoom({ code }: { code: string }) {
   const { userId } = useSync()
   const { admin } = useAdmin()
   const [profile] = useProfile()
+  const mute = useMyMute()
   const [messages, setMessages] = useState<ChatMessage[]>()
   const [failed, setFailed] = useState(false)
   const [earlier, setEarlier] = useState(false)
@@ -287,7 +289,9 @@ export function LiveRoom({ code }: { code: string }) {
         )}
       </AnimatePresence>
 
-      {profile.name.trim() ? (
+      {mute ? (
+        <MutedNotice mute={mute} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:left-64 lg:pb-3" />
+      ) : profile.name.trim() ? (
         <MessageBox
           code={code}
           onSent={(m) => {
@@ -357,7 +361,8 @@ function MessageBox({ code, onSent }: { code: string; onSent: (m: ChatMessage) =
     } catch (err) {
       await removePhotos(up.names)
       const msg = (err as Error).message
-      showToast(msg === 'no-name' ? chatText.live.noName : msg === 'slow' ? chatText.live.slow : chatText.failed)
+      if (msg === 'muted') refreshMute()
+      showToast(msg === 'no-name' ? chatText.live.noName : msg === 'slow' ? chatText.live.slow : msg === 'muted' ? 'You’re muted from Chat for now.' : chatText.failed)
     } finally {
       setBusy(false)
     }

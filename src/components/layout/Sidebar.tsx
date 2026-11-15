@@ -6,14 +6,16 @@ import { Brand } from './Brand'
 import { TimerPill } from './TimerPill'
 import { SyncBadge } from './SyncBadge'
 import { cn } from '../ui/cn'
-import { UnreadDot } from './UnreadDot'
+import { ReportsDot, UnreadDot } from './UnreadDot'
+import { useAdmin } from '../../features/chat/admin'
 
 export function Sidebar() {
+  const { admin } = useAdmin()
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-paper px-5 py-7 lg:flex">
       <Brand />
       <nav className="mt-10 flex flex-col gap-1">
-        {nav.map((item) => (
+        {nav.filter((n) => !n.adminOnly || admin).map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -38,6 +40,7 @@ export function Sidebar() {
                 </span>
                 <span className="relative">{item.label}</span>
                 {item.to === '/chat' && <UnreadDot className="relative ml-auto" />}
+                {item.adminOnly && <ReportsDot className="relative ml-auto" />}
               </>
             )}
           </NavLink>

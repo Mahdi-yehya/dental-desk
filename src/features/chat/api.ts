@@ -163,7 +163,7 @@ export async function listMessages(code: string, before?: string): Promise<ChatM
 /** The database fills in the name from the student's profile. */
 export async function sendMessage(code: string, body: string, photos: string[]): Promise<ChatMessage> {
   const res = await db().from('chat_messages').insert({ course_code: code, body, photos, author_name: '-' }).select(MESSAGE).single()
-  if (res.error) throw new Error(/name in Settings/.test(res.error.message) ? 'no-name' : /Slow down/.test(res.error.message) ? 'slow' : res.error.message)
+  if (res.error) throw new Error(/name in Settings/.test(res.error.message) ? 'no-name' : /Slow down/.test(res.error.message) ? 'slow' : /muted/.test(res.error.message) ? 'muted' : res.error.message)
   return res.data as ChatMessage
 }
 

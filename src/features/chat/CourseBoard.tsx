@@ -17,6 +17,7 @@ import { ease } from './parts'
 import { PostComposer } from './PostComposer'
 import { LiveRoom, useRoomUnread } from './LiveRoom'
 import { useThreads } from './unread'
+import { MutedNotice, useMyMute } from './mute'
 
 type View = 'questions' | 'live'
 
@@ -64,6 +65,7 @@ export function CourseBoard({ view }: { view: View }) {
 
 function Board({ code, name }: { code: string; name: string }) {
   const navigate = useNavigate()
+  const mute = useMyMute()
   const { threads, seen } = useThreads()
   const [query, setQuery] = useState('')
   const [posts, setPosts] = useState<ChatPost[]>()
@@ -99,10 +101,13 @@ function Board({ code, name }: { code: string; name: string }) {
           <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={chatText.board.search} className="pl-10" aria-label={chatText.board.search} />
         </div>
-        <Button icon={<Plus size={16} />} onClick={() => setAsking(true)}>
-          {chatText.board.ask}
-        </Button>
+        {!mute && (
+          <Button icon={<Plus size={16} />} onClick={() => setAsking(true)}>
+            {chatText.board.ask}
+          </Button>
+        )}
       </div>
+      {mute && <MutedNotice mute={mute} className="mb-5" />}
 
       {failed ? (
         <EmptyState
@@ -126,9 +131,11 @@ function Board({ code, name }: { code: string; name: string }) {
             title={chatText.board.emptyTitle}
             hint={chatText.board.emptyHint}
             action={
-              <Button icon={<Plus size={16} />} onClick={() => setAsking(true)}>
-                {chatText.board.ask}
-              </Button>
+              mute ? undefined : (
+                <Button icon={<Plus size={16} />} onClick={() => setAsking(true)}>
+                  {chatText.board.ask}
+                </Button>
+              )
             }
           />
         )

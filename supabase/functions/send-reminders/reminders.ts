@@ -6,11 +6,13 @@ export interface ReminderPrefs {
   exams: boolean
   /** an alert when someone replies in a Chat thread you're in */
   chat: boolean
+  /** an alert when the admin sends an important announcement */
+  announcements: boolean
   /** local hour, 0–23, when the daily reminders go out */
   hour: number
 }
 
-export const DEFAULT_PREFS: ReminderPrefs = { exams: true, chat: true, hour: 8 }
+export const DEFAULT_PREFS: ReminderPrefs = { exams: true, chat: true, announcements: true, hour: 8 }
 
 export interface Reminder {
   /** unique per student, so each reminder is only ever sent once */
