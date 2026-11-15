@@ -1,0 +1,17 @@
+// Hosting on Cloudflare: the built site (dist/) served as static files.
+// Deploy: npm run deploy  (builds, then uploads with Wrangler)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dental-desk",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    // every page is handled by the app (React Router)
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "thedentaldesk.app", "custom_domain": true },
+    { "pattern": "www.thedentaldesk.app", "custom_domain": true }
+  ]
+}
