@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { Search, ShieldCheck, Volume2, VolumeX } from 'lucide-react'
+import { ChevronRight, Search, ShieldCheck, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Input, Label, Textarea } from '../../components/ui/Field'
@@ -10,17 +10,19 @@ import { adminText, muteLengths } from '../../data/admin'
 import { showToast } from '../../lib/toast'
 import { timeAgo } from '../chat/logic'
 import { mute, students, unmute, type Student } from './api'
+import { StudentDetailSheet, timeSpent } from './StudentDetailSheet'
 
 const PAGE = 50
 const muteEnd = (s: Student) => (s.muted_until ? `until ${new Date(s.muted_until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'until unmuted')
 
-/** Every student: who they are, when they were last active, how much they post. Mute or unmute from Chat. */
+/** Every student: who they are, time in the app, how much they post. Tap one for their courses and marks; mute or unmute from Chat. */
 export function StudentsTab() {
   const [query, setQuery] = useState('')
   const [rows, setRows] = useState<Student[]>()
   const [failed, setFailed] = useState(false)
   const [more, setMore] = useState(false)
   const [muting, setMuting] = useState<Student>()
+  const [viewing, setViewing] = useState<Student>()
   const req = useRef(0)
 
   const load = (offset = 0) => {
@@ -85,7 +87,7 @@ export function StudentsTab() {
                 transition={{ delay: Math.min(i, 12) * 0.02 }}
                 className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-brand-50/50 sm:flex-row sm:items-center"
               >
-                <div className="min-w-0 flex-1">
+                <button onClick={() => setViewing(s)} className="group min-w-0 flex-1 cursor-pointer text-left" aria-label={`Open ${s.name ?? s.email}`}>
                   <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                     <span className={cn(!s.name && 'text-muted italic')}>{s.name ?? adminText.students.noName}</span>
                     {s.year && <span className="rounded-md bg-brand-50 px-1.5 py-0.5 text-[11px] font-bold text-brand-700">Year {s.year}</span>}
@@ -104,8 +106,12 @@ export function StudentsTab() {
                   <p className="mt-1 text-xs text-muted">
                     Joined {timeAgo(s.joined)} · active {s.last_active ? timeAgo(s.last_active) : adminText.students.never} · {s.questions} questions · {s.replies} replies · {s.messages} messages
                   </p>
+                  <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-ink">
+                    {timeSpent(s.seconds_total)} in the app · {timeSpent(s.seconds_week)} this week · {s.courses} course{s.courses === 1 ? '' : 's'}
+                    <ChevronRight size={14} className="text-muted transition-transform group-hover:translate-x-0.5" />
+                  </p>
                   {s.muted && s.mute_reason && <p className="mt-1 text-xs text-muted">Reason: “{s.mute_reason}”</p>}
-                </div>
+                </button>
                 {!s.is_admin &&
                   (s.muted ? (
                     <Button size="sm" variant="secondary" icon={<Volume2 size={14} />} onClick={() => doUnmute(s)}>
@@ -129,6 +135,7 @@ export function StudentsTab() {
         </>
       )}
 
+      <StudentDetailSheet student={viewing} onClose={() => setViewing(undefined)} />
       <MuteSheet
         student={muting}
         onClose={() => setMuting(undefined)}

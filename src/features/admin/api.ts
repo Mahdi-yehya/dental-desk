@@ -1,9 +1,11 @@
 import { supabase } from '../../lib/supabase'
+import type { Semester } from '../../lib/gpa'
 
 /**
  * The admin page's data. Every call goes through admin-only database functions or policies
  * (supabase/admin-tools.sql), so a student calling these just gets an error.
- * Never anyone's grades, notes, files, exams or plans.
+ * The admin can see each student's courses and marks, and their time in the app (the privacy page says so).
+ * Never their notes, files, exams, to-dos or Chat drafts.
  */
 const db = () => {
   if (!supabase) throw new Error('offline')
@@ -43,11 +45,29 @@ export interface Student {
   muted_until: string | null
   mute_reason: string | null
   is_admin: boolean
+  /** courses set up across all semesters */
+  courses: number
+  seconds_total: number
+  seconds_week: number
 }
 
 export async function students(search: string, offset = 0, limit = 50): Promise<Student[]> {
   const rows = check(await db().rpc('admin_students', { p_search: search.trim() || null, p_limit: limit, p_offset: offset })) as Student[]
-  return rows.map((r) => ({ ...r, questions: Number(r.questions), replies: Number(r.replies), messages: Number(r.messages) }))
+  return rows.map((r) => ({ ...r, questions: Number(r.questions), replies: Number(r.replies), messages: Number(r.messages), courses: Number(r.courses), seconds_total: Number(r.seconds_total), seconds_week: Number(r.seconds_week) }))
+}
+
+export interface StudentDetail {
+  semesters: Semester[]
+  /** the last 30 days, oldest first */
+  days: { day: string; seconds: number }[]
+  days_active: number
+  seconds_total: number
+}
+
+/** One student's semesters (courses and marks) and time in the app. */
+export async function studentDetail(id: string): Promise<StudentDetail> {
+  const d = check(await db().rpc('admin_student_detail', { p_user: id })) as StudentDetail
+  return { ...d, semesters: Array.isArray(d.semesters) ? d.semesters : [], days_active: Number(d.days_active), seconds_total: Number(d.seconds_total) }
 }
 
 /** until: null = until unmuted */
