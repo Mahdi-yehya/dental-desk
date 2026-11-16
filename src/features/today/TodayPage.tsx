@@ -25,6 +25,9 @@ import { doneCount, dueSoon } from '../course/requirements'
 import { FeedbackForm } from '../feedback/FeedbackForm'
 import { feedbackText } from '../../data/feedback'
 import { Modal } from '../../components/ui/Modal'
+import { FirstMarkCard, hasAnyMark } from '../grades/FirstMarkCard'
+import { gradesText } from '../../data/grades'
+import { bandForCourse, cgpa, coursePercent, formatGpa, formatPercent, sgpa } from '../../lib/gpa'
 
 export function TodayPage() {
   const now = new Date()
@@ -57,6 +60,7 @@ export function TodayPage() {
       <AnnouncementBanner />
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+        <GradesGlance />
         <Reveal className="lg:col-span-7">
           <NextExam />
         </Reveal>
@@ -77,6 +81,51 @@ export function TodayPage() {
 
       <FeedbackLink />
     </>
+  )
+}
+
+/** The first thing on Today: the first-mark prompt for new students, then the current semester's grades. */
+function GradesGlance() {
+  const [semesters] = useSemesters()
+  if (!semesters.some((s) => s.courses.length)) return null
+  if (!hasAnyMark(semesters)) return <FirstMarkCard className="lg:col-span-12" />
+
+  const t = gradesText.today
+  const semester = [...semesters].reverse().find((s) => s.courses.length)!
+  const graded = semester.courses.filter((c) => coursePercent(c) !== undefined || bandForCourse(c))
+  return (
+    <Reveal className="lg:col-span-12">
+      <Link
+        to="/grades"
+        className="group flex flex-col gap-5 rounded-3xl border border-line bg-surface p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift sm:flex-row sm:items-center sm:p-6"
+      >
+        <div className="flex shrink-0 items-end gap-6">
+          <div>
+            <p className="text-xs font-bold tracking-[0.14em] text-muted uppercase">{t.eyebrow}</p>
+            <p className="mt-2 font-display text-5xl leading-none tabular-nums">{formatGpa(sgpa(semester))}</p>
+            <p className="mt-1 text-[11px] font-bold tracking-wider text-muted uppercase">{t.sgpa}</p>
+          </div>
+          <div className="pb-0.5">
+            <p className="font-display text-2xl leading-none tabular-nums text-muted">{formatGpa(cgpa(semesters))}</p>
+            <p className="mt-1 text-[11px] font-bold tracking-wider text-muted uppercase">{t.cgpa}</p>
+          </div>
+        </div>
+        <ul className="flex min-w-0 flex-1 flex-wrap gap-2 sm:justify-end">
+          {graded.slice(0, 6).map((c) => {
+            const pct = coursePercent(c)
+            return (
+              <li key={c.id} className="flex h-9 max-w-[14rem] items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm">
+                <span className="truncate font-semibold">{c.code || c.name}</span>
+                <span className="shrink-0 font-display tabular-nums">{pct !== undefined ? `${formatPercent(pct)}%` : bandForCourse(c)?.letter}</span>
+              </li>
+            )
+          })}
+          <li className="flex h-9 items-center gap-1 px-1 text-sm font-semibold text-brand-600">
+            {t.open} <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </li>
+        </ul>
+      </Link>
+    </Reveal>
   )
 }
 

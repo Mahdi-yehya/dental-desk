@@ -14,6 +14,7 @@ import { useSemesters } from '../grades/store'
 import { useSetupDone } from './store'
 import { ThemeToggle } from '../../components/layout/ThemeToggle'
 import { facultyElectives, planFor } from '../../data/curriculum'
+import { gradesText } from '../../data/grades'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -104,7 +105,8 @@ export function SetupPage() {
       setSubjects([...new Set(chosen.filter((r) => !r.elective || r.code).map((r) => r.name))])
     }
     setDone(true)
-    navigate('/today')
+    // straight to the courses, where the first mark goes; Today has nothing to show a new student yet
+    navigate(chosen.length ? '/grades' : '/today')
   }
   const skip = () => {
     saveProfile()
@@ -338,7 +340,7 @@ export function SetupPage() {
                     ? `${name}: ${chosen.length} course${chosen.length === 1 ? '' : 's'}, ${credits} credits.`
                     : 'You can add courses any time on the Grades page.'}
                 </p>
-                <p className="mt-1 text-sm text-muted">Got a mark back? Tap + and choose Mark.</p>
+                {chosen.length > 0 && <p className="mt-1 text-sm text-muted">{gradesText.setupDone}</p>}
               </div>
             )}
           </motion.section>
@@ -365,7 +367,7 @@ export function SetupPage() {
           </Button>
         ) : (
           <Button size="lg" onClick={finish} icon={<ArrowRight size={18} />} className="flex-row-reverse">
-            Open my desk
+            {chosen.length ? gradesText.setupButton : 'Open my desk'}
           </Button>
         )}
       </footer>

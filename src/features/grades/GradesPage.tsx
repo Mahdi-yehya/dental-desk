@@ -14,6 +14,7 @@ import { uid } from '../../lib/id'
 import { useSemesters } from './store'
 import { SemesterCard } from './SemesterCard'
 import { AskBar } from './assistant/AskBar'
+import { FirstMarkCard } from './FirstMarkCard'
 import { openAssistant } from '../../lib/ui'
 
 export function GradesPage() {
@@ -38,6 +39,9 @@ export function GradesPage() {
           </Button>
         }
       />
+
+      {/* a new student's first step, above everything so it's seen on a phone */}
+      <FirstMarkCard className="mb-6" />
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
         <div className="grid items-start gap-4 sm:grid-cols-2 xl:sticky xl:top-8 xl:grid-cols-1">
