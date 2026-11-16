@@ -16,7 +16,7 @@ function linkProblem(): string {
 }
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, MailCheck } from 'lucide-react'
+import { ArrowLeft, Check, MailCheck } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Input, Label } from '../../components/ui/Field'
 import { Tabs } from '../../components/ui/Tabs'
@@ -25,6 +25,7 @@ import { CodeInput } from './CodeInput'
 import { AuthShell } from './AuthShell'
 import { PasswordInput } from './PasswordInput'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { suggestEmail } from '../../lib/emailTypos'
 
 type Mode = 'signin' | 'signup' | 'forgot' | 'confirm' | 'reset-code'
 
@@ -47,6 +48,9 @@ export function LoginPage() {
   const [linkNote] = useState(linkProblem)
   const desktop = useMediaQuery('(min-width: 1024px)')
   const resetting = useRef(false)
+  // a mistyped domain means the code never arrives: suggest the fix, and stop the first submit
+  const fixed = suggestEmail(email)
+  const [typoSeen, setTypoSeen] = useState('')
 
   // a right reset code signs the student in: stay on the way to choosing a new password
   if (sync.userId && !resetting.current) return <Navigate to={next} replace />
@@ -63,6 +67,10 @@ export function LoginPage() {
     e.preventDefault()
     setError('')
     if (!emailOk(email)) return setError('That email doesn’t look right.')
+    if (fixed && mode !== 'signin' && typoSeen !== email) {
+      setTypoSeen(email)
+      return setError('Check your email first. If it’s right as it is, tap the button again.')
+    }
     if (mode === 'forgot') {
       setBusy(true)
       const err = await sendPasswordReset(email.trim())
@@ -155,9 +163,12 @@ export function LoginPage() {
                     <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" placeholder="First name" />
                   </Label>
                 )}
-                <Label label="Email">
-                  <Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" />
-                </Label>
+                <div>
+                  <Label label="Email">
+                    <Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" />
+                  </Label>
+                  <EmailFix suggestion={fixed} onFix={(v) => (setEmail(v), setError(''))} />
+                </div>
                 <Label label="Password">
                   <PasswordInput
                     value={password}
@@ -199,9 +210,12 @@ export function LoginPage() {
               <h1 className="font-display text-4xl tracking-tight">Reset your password</h1>
               <p className="mt-2 text-sm text-muted">We’ll email you a code to choose a new one.</p>
               <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-                <Label label="Email">
-                  <Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" autoFocus />
-                </Label>
+                <div>
+                  <Label label="Email">
+                    <Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" autoFocus />
+                  </Label>
+                  <EmailFix suggestion={fixed} onFix={(v) => (setEmail(v), setError(''))} />
+                </div>
                 {error && <p role="alert" className="text-sm text-brand-700">{error}</p>}
                 <Button type="submit" size="lg" className="w-full" disabled={busy}>
                   {busy ? 'Sending…' : 'Email me a code'}
@@ -263,6 +277,31 @@ export function LoginPage() {
         </motion.div>
       </AnimatePresence>
     </AuthShell>
+  )
+}
+
+/** "Did you mean …@student.bau.edu.lb?" under the email field; one tap puts it in. */
+function EmailFix({ suggestion, onFix }: { suggestion?: string; onFix: (email: string) => void }) {
+  return (
+    <AnimatePresence>
+      {suggestion && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          onClick={() => onFix(suggestion)}
+          className="group mt-2 flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-xl bg-brand-50 px-3 py-2 text-left text-sm text-brand-800 transition-colors hover:bg-brand-100"
+        >
+          <span className="min-w-0 flex-1">
+            Did you mean <span className="font-semibold break-all">{suggestion}</span>?
+          </span>
+          <span className="flex shrink-0 items-center gap-1 font-semibold">
+            Fix it <Check size={14} className="transition-transform group-hover:scale-110" />
+          </span>
+        </motion.button>
+      )}
+    </AnimatePresence>
   )
 }
 
