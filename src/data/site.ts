@@ -14,6 +14,8 @@ export const site = {
   searchTitle: 'Dental Desk: grades, requirements and class chat for BAU dentistry students',
   /** shown on the privacy page for questions and data requests; empty = hidden */
   contactEmail: 'mahdiyehya234@gmail.com',
+  /** shown on the loading screen and in the footer */
+  author: 'Mahdi Yehya',
   /** shown on the front page and the privacy page */
   disclaimer: 'An independent student project. Not affiliated with or endorsed by Beirut Arab University.',
 }

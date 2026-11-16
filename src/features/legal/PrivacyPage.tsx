@@ -86,6 +86,7 @@ export function PrivacyPage() {
           <Link to="/" className="font-semibold hover:text-ink">
             {site.appName}
           </Link>
+          <span className="block">Made by {site.author}</span>
           <span className="block">{site.disclaimer}</span>
         </p>
       </main>

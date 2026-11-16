@@ -3,10 +3,11 @@ import { motion } from 'motion/react'
 import { TOOTH_PATH } from '../ui/ToothIcon'
 import { site } from '../../data/site'
 
-/** Tooth outline draws itself, the app name writes in, then the screen lifts away. ~2.2s total. */
+/** Tooth outline draws itself, the app name writes in, "Made by Mahdi Yehya" slides up, then the screen lifts away. ~2.4s total. */
 export function LoadingScreen({ onDone }: { onDone: () => void }) {
   useEffect(() => {
-    const t = setTimeout(onDone, 1900)
+    // long enough to read the name; the whole screen stays under 2.5s
+    const t = setTimeout(onDone, 2250)
     return () => clearTimeout(t)
   }, [onDone])
 
@@ -57,6 +58,27 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
         animate={{ scaleX: 1 }}
         transition={{ delay: 0.9, duration: 0.8, ease: [0.65, 0, 0.35, 1] }}
       />
+      {/* the maker's name: the line above draws, then the name rises out from under it */}
+      <div className="mt-5 overflow-hidden text-center" aria-label={`Made by ${site.author}`}>
+        <motion.p
+          className="text-[11px] font-bold tracking-[0.3em] text-muted uppercase"
+          initial={{ y: '110%', opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 1.15, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        >
+          Made by
+        </motion.p>
+      </div>
+      <div className="overflow-hidden pb-1 text-center" aria-hidden="true">
+        <motion.p
+          className="font-display text-3xl tracking-tight text-ink"
+          initial={{ y: '110%' }}
+          animate={{ y: 0 }}
+          transition={{ delay: 1.3, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {site.author}
+        </motion.p>
+      </div>
     </motion.div>
   )
 }
