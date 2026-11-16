@@ -9,5 +9,6 @@ Disallow: /planner
 Disallow: /settings
 Disallow: /admin
 Disallow: /setup
+Disallow: /unsubscribe
 
 Sitemap: https://thedentaldesk.app/sitemap.xml

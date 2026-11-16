@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Trash2 } from 'lucide-react'
+import { ArrowRight, Check, Trash2 } from 'lucide-react'
 import { Modal } from '../../components/ui/Modal'
 import { Button } from '../../components/ui/Button'
 import { cn } from '../../components/ui/cn'
@@ -16,6 +16,12 @@ interface Props {
   mark?: Assessment
   onSave: (course: Course) => void
   onDelete?: (mark: Assessment) => void
+  /** the course after this one: after saving, offer to go straight on to it */
+  next?: Course
+  /** go on to `next`, keeping the kind just used (Quiz, Midterm…) */
+  onNext?: (kind: string) => void
+  /** a new mark starts with this kind picked */
+  initialKind?: string
 }
 
 const num = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')))
@@ -50,8 +56,10 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 /** One simple screen to add or edit a mark: what it was, what you got, what it's worth. */
-export function MarkSheet({ open, onClose, course, mark, onSave, onDelete }: Props) {
+export function MarkSheet({ open, onClose, course, mark, onSave, onDelete, next, onNext, initialKind }: Props) {
   const [kind, setKind] = useState<string>('')
+  // after saving with a next course: the "Saved · Next" screen, holding what was saved
+  const [saved, setSaved] = useState<{ name: string; kind: string }>()
   const [otherName, setOtherName] = useState('')
   const [score, setScore] = useState('')
   const [max, setMax] = useState('')
@@ -62,6 +70,7 @@ export function MarkSheet({ open, onClose, course, mark, onSave, onDelete }: Pro
   // fill the form each time it opens
   useEffect(() => {
     if (!open) return
+    setSaved(undefined)
     if (mark) {
       const k = kindOf(mark.name)
       setKind(k ?? 'Other')
@@ -71,15 +80,18 @@ export function MarkSheet({ open, onClose, course, mark, onSave, onDelete }: Pro
       setWeight(mark.weight ? String(mark.weight) : '')
       setMaxTouched(true)
     } else {
-      setKind('')
+      const start = initialKind && initialKind !== 'Other' ? initialKind : ''
+      setKind(start)
       setOtherName('')
       setScore('')
       // only pre-fill a total we've actually seen in this course; otherwise let them pick
-      setMax(String(usualMax(course) ?? ''))
+      setMax(String((start ? usualMax(course, start) : undefined) ?? usualMax(course) ?? ''))
       setWeight('')
       setMaxTouched(false)
     }
-  }, [open, mark, course])
+    // a new course (from "Next") refills the form; the kind is read once per course
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mark, course.id])
 
   const s = num(score)
   const m = num(max)
@@ -112,7 +124,34 @@ export function MarkSheet({ open, onClose, course, mark, onSave, onDelete }: Pro
     e.preventDefault()
     if (!draft) return
     onSave(upsertMark(course, draft))
-    onClose()
+    if (next && onNext && !mark) setSaved({ name: draft.name, kind })
+    else onClose()
+  }
+
+  if (saved && next && onNext) {
+    return (
+      <Modal open={open} onClose={onClose} title="Saved">
+        <div className="text-center">
+          <motion.div
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', damping: 14 }}
+            className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-500 text-on-brand"
+          >
+            <Check size={26} strokeWidth={3} />
+          </motion.div>
+          <p className="mt-4 text-sm text-muted">
+            {saved.name} saved to <span className="font-semibold text-ink">{course.name}</span>
+          </p>
+        </div>
+        <Button size="lg" className="mt-6 w-full flex-row-reverse" icon={<ArrowRight size={18} />} onClick={() => onNext(saved.kind)}>
+          <span className="truncate">Next: {next.name || next.code}</span>
+        </Button>
+        <Button variant="ghost" className="mt-2 w-full" onClick={onClose}>
+          Done
+        </Button>
+      </Modal>
+    )
   }
 
   return (

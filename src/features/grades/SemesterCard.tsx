@@ -10,7 +10,7 @@ import { CourseCard } from './CourseCard'
 import { Modal } from '../../components/ui/Modal'
 import { MarkSheet } from './MarkSheet'
 import { AddCourseSheet } from './AddCourseSheet'
-import { removeMark } from './ops'
+import { nextMarksCourse, removeMark } from './ops'
 import { countFiles, removeCourseFiles } from '../../lib/files'
 import { courseDataKeys, dropCourseData } from '../course/store'
 
@@ -24,6 +24,8 @@ interface Props {
 export function SemesterCard({ semester, onChange, onDelete }: Props) {
   const navigate = useNavigate()
   const [markFor, setMarkFor] = useState<string>()
+  // the kind carried over by "Next" (Quiz 1 here → Quiz in the next course)
+  const [markKind, setMarkKind] = useState<string>()
   const [adding, setAdding] = useState(false)
   const [confirmFiles, setConfirmFiles] = useState(0)
   const [renaming, setRenaming] = useState(false)
@@ -33,6 +35,7 @@ export function SemesterCard({ semester, onChange, onDelete }: Props) {
   const updateCourse = (next: Course) => onChange({ ...semester, courses: semester.courses.map((c) => (c.id === next.id ? next : c)) })
 
   const markCourse = find(markFor)
+  const nextCourse = nextMarksCourse(semester.courses, markFor)
   const ids = semester.courses.map((c) => c.id)
 
   const remove = (withFiles: boolean) => {
@@ -103,7 +106,10 @@ export function SemesterCard({ semester, onChange, onDelete }: Props) {
                 key={c.id}
                 course={c}
                 onOpen={() => navigate(`/grades/${c.id}`)}
-                onAddMark={() => setMarkFor(c.id)}
+                onAddMark={() => {
+                  setMarkKind(undefined)
+                  setMarkFor(c.id)
+                }}
               />
             ))}
           </AnimatePresence>
@@ -124,9 +130,16 @@ export function SemesterCard({ semester, onChange, onDelete }: Props) {
           open={!!markFor}
           onClose={() => setMarkFor(undefined)}
           course={markCourse}
-          onSave={(next) => {
-            updateCourse(next)
-            showToast(`Saved to ${next.name}`)
+          initialKind={markKind}
+          next={nextCourse}
+          onNext={(kind) => {
+            setMarkKind(kind)
+            setMarkFor(nextCourse?.id)
+          }}
+          onSave={(saved) => {
+            updateCourse(saved)
+            // with a next course, the sheet itself says it's saved
+            if (!nextCourse) showToast(`Saved to ${saved.name}`)
           }}
           onDelete={(m) => undoable(`Removed ${m.name}`, ['semesters'], () => updateCourse(removeMark(markCourse, m.id)))}
         />

@@ -120,6 +120,12 @@ export function RemindersCard() {
       {note && <p className="mt-3 text-sm text-brand-700">{note}</p>}
 
       <div className="mt-4 divide-y divide-line border-t border-line">
+        <Switch
+          on={prefs.email !== false}
+          onChange={(v) => setPrefs({ ...prefs, email: v })}
+          label="Emails"
+          hint="Before and after your exams, a Sunday summary, and one nudge after a quiet week"
+        />
         <Switch on={prefs.exams} onChange={(v) => setPrefs({ ...prefs, exams: v })} label="Exams" hint="A week before, 3 days before, the day before, and on the day" />
         <Switch on={prefs.chat !== false} onChange={(v) => setPrefs({ ...prefs, chat: v })} label="Chat replies" hint="When someone replies in a thread you asked or answered in" />
         <Switch on={prefs.announcements !== false} onChange={(v) => setPrefs({ ...prefs, announcements: v })} label="Announcements" hint="Only for important news from the app" />

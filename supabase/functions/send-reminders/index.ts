@@ -1,4 +1,5 @@
-// Sends exam reminders, Chat reply alerts and announcements as web push notifications.
+// Sends exam reminders, Chat reply alerts and announcements as web push notifications,
+// and reminder emails through Resend (emails.ts: exams, marks to add, a Sunday summary, one nudge).
 // Called every hour by the database scheduler (with the cron secret), by the database when
 // someone replies in Chat (with the cron secret), by the app's "Send a test" button
 // (with the student's sign-in), and by the admin page for announcements (with the admin's sign-in). Each exam reminder goes out once, at the student's chosen
@@ -6,6 +7,12 @@
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { localNow, prefsFrom, remindersFor, replyAlert } from './reminders.ts'
+import { APP_URL, emailsFor, PRIORITY, renderEmail, type Email } from './emails.ts'
+
+const FUNCTION_URL = `${Deno.env.get('SUPABASE_URL')}/functions/v1/send-reminders`
+/** Resend's free plan sends 100 a day, and sign-up codes use the same account: keep room for them. */
+const EMAILS_PER_DAY = 80
+const FROM = 'Dental Desk <reminders@thedentaldesk.app>'
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -37,8 +44,132 @@ async function keys() {
     s.vapid_public = k.publicKey
     s.vapid_private = k.privateKey
   }
+  if (!s.unsubscribe_secret) {
+    const v = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('')
+    await admin.rpc('set_reminder_secret', { k: 'unsubscribe_secret', v })
+    s.unsubscribe_secret = v
+  }
   webpush.setVapidDetails('https://thedentaldesk.app', s.vapid_public, s.vapid_private)
   return s
+}
+
+/** The token in a student's "Stop these emails" link: proves the link was made here, for that student. */
+async function unsubscribeToken(secret: string, userId: string) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(userId)))
+  return [...sig.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Turns reminder emails off in the student's own settings (synced to the app like any change). */
+async function emailsOff(userId: string) {
+  const { data } = await admin.from('user_data').select('value').eq('user_id', userId).eq('key', 'reminders').maybeSingle()
+  const old = data?.value && typeof data.value === 'object' && !Array.isArray(data.value) && !(data.value as { $deleted?: boolean }).$deleted ? data.value : {}
+  const { error } = await admin
+    .from('user_data')
+    .upsert({ user_id: userId, key: 'reminders', value: { ...prefsFrom(old), ...old, email: false }, updated_at: new Date().toISOString() })
+  return error
+}
+
+interface Student {
+  id: string
+  email: string
+  joined: string
+  name?: string
+  data: Record<string, unknown>
+  lastActive?: string
+  timeZone: string
+}
+
+/** Every confirmed student with what the email rules need. */
+async function students(): Promise<Student[]> {
+  const users: { id: string; email?: string; email_confirmed_at?: string | null; created_at: string }[] = []
+  for (let page = 1; ; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 })
+    if (error) throw error
+    users.push(...data.users)
+    if (data.users.length < 1000) break
+  }
+  const confirmed = users.filter((u) => u.email && u.email_confirmed_at)
+  if (!confirmed.length) return []
+  const ids = confirmed.map((u) => u.id)
+  const [{ data: rows }, { data: usage }, { data: devices }] = await Promise.all([
+    admin.from('user_data').select('user_id, key, value').in('user_id', ids).in('key', ['exams', 'reminders', 'semesters', 'profile']),
+    admin.from('app_usage').select('user_id, day').in('user_id', ids),
+    admin.from('push_subscriptions').select('user_id, time_zone').in('user_id', ids),
+  ])
+  const data = new Map<string, Record<string, unknown>>()
+  for (const r of rows ?? []) data.set(r.user_id, { ...(data.get(r.user_id) ?? {}), [r.key]: r.value })
+  const last = new Map<string, string>()
+  for (const u of usage ?? []) if (!last.has(u.user_id) || u.day > last.get(u.user_id)!) last.set(u.user_id, u.day)
+  const zone = new Map<string, string>()
+  for (const d of devices ?? []) if (d.time_zone) zone.set(d.user_id, d.time_zone)
+  return confirmed.map((u) => {
+    const d = data.get(u.id) ?? {}
+    const timeZone = zone.get(u.id) ?? 'Asia/Beirut'
+    return {
+      id: u.id,
+      email: u.email!,
+      joined: localNow(timeZone, new Date(u.created_at)).date,
+      name: (d.profile as { name?: string } | undefined)?.name,
+      data: d,
+      lastActive: last.get(u.id),
+      timeZone,
+    }
+  })
+}
+
+const due = (s: Student, now = new Date()) => {
+  const { date, hour } = localNow(s.timeZone, now)
+  return emailsFor({ name: s.name, exams: s.data.exams, reminders: s.data.reminders, semesters: s.data.semesters, today: date, hour, lastActive: s.lastActive, joined: s.joined })
+}
+
+async function sendEmail(apiKey: string, unsubscribeSecret: string, s: Student, e: Email) {
+  const t = await unsubscribeToken(unsubscribeSecret, s.id)
+  const { html, text } = renderEmail(e, `${APP_URL}/unsubscribe?u=${s.id}&t=${t}`)
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: FROM,
+      to: [s.email],
+      subject: e.subject,
+      html,
+      text,
+      // one tap "Unsubscribe" in Gmail and Apple Mail
+      headers: { 'List-Unsubscribe': `<${FUNCTION_URL}?unsubscribe=1&u=${s.id}&t=${t}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+    }),
+  })
+  if (!r.ok) console.error('email failed', r.status, (await r.text()).slice(0, 300))
+  return r.ok
+}
+
+/** The hourly email run: what's due for each student right now, most useful first, within the day's limit. */
+async function runEmails(secrets: Record<string, string>) {
+  const apiKey = Deno.env.get('RESEND_API_KEY')
+  if (!apiKey) return { skipped: 'no RESEND_API_KEY secret' }
+  const queue = (await students()).flatMap((s) => due(s).map((e) => ({ s, e }))).sort((a, b) => PRIORITY[a.e.kind] - PRIORITY[b.e.kind])
+  if (!queue.length) return { sent: 0 }
+  const since = new Date()
+  since.setUTCHours(0, 0, 0, 0)
+  const { count } = await admin.from('notification_log').select('key', { count: 'exact', head: true }).like('key', 'email:%').gte('sent_at', since.toISOString())
+  let sentToday = count ?? 0
+  let sent = 0
+  let held = 0
+  for (const { s, e } of queue) {
+    if (sentToday >= EMAILS_PER_DAY) {
+      held++
+      continue
+    }
+    // the log's key is unique per student: a second insert fails, so nothing is sent twice
+    const { error } = await admin.from('notification_log').insert({ user_id: s.id, key: e.key })
+    if (error) continue
+    if (await sendEmail(apiKey, secrets.unsubscribe_secret, s, e)) {
+      sent++
+      sentToday++
+    } else await admin.from('notification_log').delete().eq('user_id', s.id).eq('key', e.key)
+    await new Promise((r) => setTimeout(r, 600)) // Resend allows 2 a second
+  }
+  return { sent, held }
 }
 
 async function send(device: Device, payload: Record<string, string>) {
@@ -61,10 +192,55 @@ async function send(device: Device, payload: Record<string, string>) {
   }
 }
 
+/** The hourly push run: each student's exam reminders, at their chosen hour, on every device they turned on. */
+async function runPush(force?: boolean) {
+  const { data: devices } = await admin.from('push_subscriptions').select('*')
+  const byUser = new Map<string, Device[]>()
+  for (const d of (devices ?? []) as Device[]) byUser.set(d.user_id, [...(byUser.get(d.user_id) ?? []), d])
+  if (!byUser.size) return { users: 0, sent: 0 }
+
+  const { data: rows } = await admin
+    .from('user_data')
+    .select('user_id, key, value')
+    .in('user_id', [...byUser.keys()])
+    .in('key', ['exams', 'reminders'])
+  const dataByUser = new Map<string, Record<string, unknown>>()
+  for (const r of rows ?? []) dataByUser.set(r.user_id, { ...(dataByUser.get(r.user_id) ?? {}), [r.key]: r.value })
+
+  let sent = 0
+  let alreadySent = 0
+  for (const [userId, userDevices] of byUser) {
+    const data = dataByUser.get(userId) ?? {}
+    const { date, hour } = localNow(userDevices[0].time_zone)
+    if (!force && hour !== prefsFrom(data.reminders).hour) continue
+    for (const r of remindersFor(data, date)) {
+      // the log's key is unique per student: a second insert fails, so nothing is sent twice
+      const { error } = await admin.from('notification_log').insert({ user_id: userId, key: r.key })
+      if (error) {
+        alreadySent++
+        continue
+      }
+      await Promise.all(userDevices.map((d) => send(d, { title: r.title, body: r.body, url: r.url, tag: r.key })))
+      sent++
+    }
+  }
+  return { users: byUser.size, sent, alreadySent }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const secrets = await keys()
-  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string }
+
+  // "Stop these emails": from the link in an email (via the app's /unsubscribe page) or the mail app's one-tap Unsubscribe
+  const query = new URL(req.url).searchParams
+  if (query.get('unsubscribe') || body.action === 'unsubscribe') {
+    const u = query.get('u') ?? body.u ?? ''
+    const t = query.get('t') ?? body.t ?? ''
+    if (!/^[0-9a-f-]{36}$/.test(u) || t !== (await unsubscribeToken(secrets.unsubscribe_secret, u))) return json({ error: 'This link doesn’t work' }, 400)
+    const error = await emailsOff(u)
+    return error ? json({ error: 'Try again' }, 500) : json({ ok: true })
+  }
 
   // "Send a test" from Settings: only to the signed-in student's own devices
   if (body.action === 'test') {
@@ -103,6 +279,40 @@ Deno.serve(async (req) => {
 
   // the hourly run: only the scheduler knows this secret
   if (req.headers.get('x-cron-secret') !== secrets.cron_secret) return json({ error: 'Not allowed' }, 401)
+
+  // maintenance: which emails are due right now, without sending anything
+  if (body.action === 'email-preview') {
+    const all = await students()
+    return json({ students: all.length, due: all.flatMap((s) => due(s).map((e) => ({ kind: e.kind, subject: e.subject }))), hasKey: !!Deno.env.get('RESEND_API_KEY') })
+  }
+
+  // maintenance: one of each email, sent only to the admins, with made-up exams; nothing is logged
+  if (body.action === 'email-test') {
+    const apiKey = Deno.env.get('RESEND_API_KEY')
+    if (!apiKey) return json({ error: 'no RESEND_API_KEY secret' }, 400)
+    const { data: admins } = await admin.from('admins').select('user_id')
+    const ids = new Set((admins ?? []).map((a) => a.user_id))
+    const results = []
+    for (const s of (await students()).filter((x) => ids.has(x.id))) {
+      const today = localNow(s.timeZone).date
+      const plus = (n: number) => new Date(Date.parse(`${today}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+      const sunday = plus((7 - new Date(`${today}T12:00:00Z`).getUTCDay()) % 7)
+      const fake = (date: string) => [{ id: 'sample', title: 'Oral Biology midterm', subject: 'Oral Biology I', date }]
+      const prefs = { ...prefsFrom(s.data.reminders), email: true, exams: true }
+      const base = { name: s.name, reminders: prefs, semesters: s.data.semesters, joined: '2026-01-01' }
+      const samples = [
+        ...emailsFor({ ...base, exams: fake(plus(3)), today, hour: prefs.hour, lastActive: today }),
+        ...emailsFor({ ...base, exams: fake(plus(-1)), today, hour: prefs.hour, lastActive: today }),
+        ...emailsFor({ ...base, exams: [], today, hour: prefs.hour, lastActive: plus(-7) }),
+        ...emailsFor({ ...base, exams: fake(new Date(Date.parse(`${sunday}T12:00:00Z`) + 3 * 86_400_000).toISOString().slice(0, 10)), today: sunday, hour: 19, lastActive: sunday }),
+      ]
+      for (const e of samples) {
+        results.push({ kind: e.kind, ok: await sendEmail(apiKey, secrets.unsubscribe_secret, s, { ...e, subject: `[Test] ${e.subject}` }) })
+        await new Promise((r) => setTimeout(r, 600))
+      }
+    }
+    return json({ results })
+  }
 
   // a new Chat reply: alert the asker and everyone else who replied, except the person who just wrote
   if (body.action === 'reply' && body.reply_id) {
@@ -151,35 +361,8 @@ Deno.serve(async (req) => {
     return json({ report })
   }
 
-  const { data: devices } = await admin.from('push_subscriptions').select('*')
-  const byUser = new Map<string, Device[]>()
-  for (const d of (devices ?? []) as Device[]) byUser.set(d.user_id, [...(byUser.get(d.user_id) ?? []), d])
-  if (!byUser.size) return json({ users: 0, sent: 0 })
-
-  const { data: rows } = await admin
-    .from('user_data')
-    .select('user_id, key, value')
-    .in('user_id', [...byUser.keys()])
-    .in('key', ['exams', 'reminders'])
-  const dataByUser = new Map<string, Record<string, unknown>>()
-  for (const r of rows ?? []) dataByUser.set(r.user_id, { ...(dataByUser.get(r.user_id) ?? {}), [r.key]: r.value })
-
-  let sent = 0
-  let alreadySent = 0
-  for (const [userId, userDevices] of byUser) {
-    const data = dataByUser.get(userId) ?? {}
-    const { date, hour } = localNow(userDevices[0].time_zone)
-    if (!body.force && hour !== prefsFrom(data.reminders).hour) continue
-    for (const r of remindersFor(data, date)) {
-      // the log's key is unique per student: a second insert fails, so nothing is sent twice
-      const { error } = await admin.from('notification_log').insert({ user_id: userId, key: r.key })
-      if (error) {
-        alreadySent++
-        continue
-      }
-      await Promise.all(userDevices.map((d) => send(d, { title: r.title, body: r.body, url: r.url, tag: r.key })))
-      sent++
-    }
-  }
-  return json({ users: byUser.size, sent, alreadySent })
+  // phone notifications first, then emails (which wait between sends)
+  const push = await runPush(body.force)
+  const emails = await runEmails(secrets).catch((e) => ({ error: String(e) }))
+  return json({ ...push, emails })
 })

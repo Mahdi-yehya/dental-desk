@@ -6,6 +6,7 @@ import { gradesText } from '../../data/grades'
 import { showToast } from '../../lib/toast'
 import type { Course, Semester } from '../../lib/gpa'
 import { MarkSheet } from './MarkSheet'
+import { nextMarksCourse } from './ops'
 import { useSemesters } from './store'
 
 const t = gradesText.firstMark
@@ -24,14 +25,17 @@ const currentSemester = (semesters: Semester[]) => [...semesters].reverse().find
 export function FirstMarkCard({ className }: { className?: string }) {
   const [semesters, setSemesters] = useSemesters()
   const [courseId, setCourseId] = useState<string>()
+  const [kind, setKind] = useState<string>()
   const semester = currentSemester(semesters)
   const course = semester?.courses.find((c) => c.id === courseId)
+  const next = semester ? nextMarksCourse(semester.courses, courseId) : undefined
 
-  if (!semester || hasAnyMark(semesters)) return null
+  // stays while the sheet is open, so "Next: …" keeps working after the first mark
+  if (!semester || (hasAnyMark(semesters) && !courseId)) return null
 
-  const save = (next: Course) => {
-    setSemesters((all) => all.map((s) => ({ ...s, courses: s.courses.map((c) => (c.id === next.id ? next : c)) })))
-    showToast(`Saved to ${next.name}`)
+  const save = (saved: Course) => {
+    setSemesters((all) => all.map((s) => ({ ...s, courses: s.courses.map((c) => (c.id === saved.id ? saved : c)) })))
+    if (!next) showToast(`Saved to ${saved.name}`)
   }
 
   return (
@@ -50,7 +54,10 @@ export function FirstMarkCard({ className }: { className?: string }) {
           .map((c, i) => (
             <motion.li key={c.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + Math.min(i * 0.03, 0.3) }}>
               <button
-                onClick={() => setCourseId(c.id)}
+                onClick={() => {
+                  setKind(undefined)
+                  setCourseId(c.id)
+                }}
                 className="group flex h-10 max-w-[16rem] cursor-pointer items-center gap-1.5 rounded-xl bg-surface px-3 text-sm font-semibold text-ink transition-all hover:-translate-y-0.5 active:scale-95"
               >
                 <Plus size={14} className="shrink-0 text-brand-500 transition-transform group-hover:rotate-90" />
@@ -59,7 +66,20 @@ export function FirstMarkCard({ className }: { className?: string }) {
             </motion.li>
           ))}
       </ul>
-      {course && <MarkSheet open={!!courseId} onClose={() => setCourseId(undefined)} course={course} onSave={save} />}
+      {course && (
+        <MarkSheet
+          open={!!courseId}
+          onClose={() => setCourseId(undefined)}
+          course={course}
+          onSave={save}
+          initialKind={kind}
+          next={next}
+          onNext={(k) => {
+            setKind(k)
+            setCourseId(next?.id)
+          }}
+        />
+      )}
     </motion.section>
   )
 }

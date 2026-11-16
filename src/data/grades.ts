@@ -14,3 +14,13 @@ export const gradesText = {
   setupDone: 'Next: add a mark you already got back.',
   setupButton: 'Add my marks',
 }
+
+/** The one-time card after the first mark: put the app on the home screen, so it gets opened again. */
+export const installNudgeText = {
+  title: 'Keep Dental Desk on your home screen',
+  hint: 'One tap to your grades. It opens like an app and works offline.',
+  install: 'Install',
+  ios: 'Tap Share, then “Add to Home Screen”.',
+  other: 'Open your browser menu and choose “Install app” or “Add to Home Screen”.',
+  later: 'Not now',
+}

@@ -18,6 +18,8 @@ export interface ReminderPrefs {
   chat: boolean
   /** an alert when the admin sends an important announcement */
   announcements: boolean
+  /** reminder emails: exams, marks to add, a Sunday summary, one nudge after a quiet week */
+  email?: boolean
   hour: number
 }
 export const useReminderPrefs = () => usePersistentState<ReminderPrefs>('reminders', { exams: true, chat: true, announcements: true, hour: 8 })

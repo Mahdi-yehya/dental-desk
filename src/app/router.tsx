@@ -5,6 +5,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { PrivacyPage } from '../features/legal/PrivacyPage'
+import { UnsubscribePage } from '../features/unsubscribe/UnsubscribePage'
 import { TodayPage } from '../features/today/TodayPage'
 import { ChatHome } from '../features/chat/ChatHome'
 import { CourseBoard } from '../features/chat/CourseBoard'
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   { path: '/privacy', element: <PrivacyPage /> },
+  { path: '/unsubscribe', element: <UnsubscribePage /> },
 
   // everything else needs an account
   {

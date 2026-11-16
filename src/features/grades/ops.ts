@@ -38,3 +38,10 @@ export function suggestedMaxes(course: Course, kind?: string) {
 export function usualMax(course: Course, kind?: string) {
   return [...(course.assessments ?? [])].reverse().find((a) => (kind ? a.name.startsWith(kind) : true))?.max
 }
+
+/** The course after `id` that takes marks, for "Next: …" after saving a mark. None after the last one. */
+export function nextMarksCourse(courses: Course[], id?: string): Course | undefined {
+  const i = courses.findIndex((c) => c.id === id)
+  if (i < 0) return undefined
+  return courses.slice(i + 1).find((c) => c.mode === 'marks')
+}

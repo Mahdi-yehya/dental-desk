@@ -3,7 +3,7 @@
  * what we store, where, or who can see it changes (and bump `updated`).
  */
 export const privacy = {
-  updated: '16 November 2026',
+  updated: '17 November 2026',
   intro:
     'This page explains, in plain words, what the app saves, where it’s kept, and who can see it. The short version: your study data is yours, and other students can’t see it. What you post in Chat is the one thing your classmates see. Mahdi Yehya, who runs the app, can see your courses and marks and how long you use the app. You can delete any of it any time.',
   sections: [
@@ -39,7 +39,8 @@ export const privacy = {
         'Mahdi Yehya, who runs the app, has administrator access to the database to keep it working. His admin page shows each student’s name, email, year, when they joined, when they were last active, how many Chat posts they’ve made, their courses and marks (with SGPA and CGPA), and how many minutes a day they use the app, plus app-wide totals. It never shows your notes, files, exams, to-dos or plans. He uses this to understand how the app is used and to improve it, and never shares it with anyone.',
         'If you break the Chat rules, you can be muted from posting in Chat for a while. You’ll see why and until when, and you can still read Chat and use everything else.',
         'The grades assistant runs entirely on your device. Your marks are not sent to any AI service.',
-        'Reminders and alerts are sent by our server using your exam dates and replies to your Chat threads. Your phone’s notification service (Apple or Google) delivers them.',
+        'Reminders and alerts are sent by our server using your exam dates and replies to your Chat threads. Your phone’s notification service (Apple or Google) delivers notifications.',
+        'Reminder emails go to your account email: before and after exams you added, a Sunday summary with your SGPA and CGPA, and one reminder if you haven’t opened the app for a week. Our server writes them from your exams and marks, and Resend, our email provider, delivers them. Nobody reads them.',
       ],
     },
     {
@@ -56,6 +57,7 @@ export const privacy = {
       points: [
         'Download a copy of everything: Settings → Backup → Download backup. (Uploaded files and Chat posts aren’t in the backup file.)',
         'Edit or delete your questions and replies, and delete your live chat messages, from their … menu. Deleting a question that has replies erases your text and photos and leaves “[deleted]”, so the answers others wrote stay.',
+        'Turn reminder emails off in Settings → Reminders, or with the “Stop these emails” link at the bottom of any of them.',
         'Sign out to remove your data from a device. It stays safe in your account.',
         'Delete your account: Settings → Account → Delete account. This permanently erases your account and everything in it, including your files and your Chat questions, replies, messages and photos, on every device. It can’t be undone.',
       ],

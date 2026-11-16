@@ -5,6 +5,7 @@ import { Sidebar } from '../components/layout/Sidebar'
 import { BottomNav, MobileTopBar } from '../components/layout/MobileNav'
 import { TimerWatcher } from '../components/layout/TimerWatcher'
 import { QuickAdd } from '../components/layout/QuickAdd'
+import { InstallNudge } from '../components/layout/InstallNudge'
 import { ThemeToggle } from '../components/layout/ThemeToggle'
 import { GradesAssistant } from '../features/grades/assistant/GradesAssistant'
 import { closeAssistant, useAssistantOpen } from '../lib/ui'
@@ -35,6 +36,7 @@ export function AppLayout() {
       </main>
       <BottomNav />
       <QuickAdd />
+      <InstallNudge />
       <GradesAssistant open={assistantOpen} onClose={closeAssistant} />
     </div>
   )
