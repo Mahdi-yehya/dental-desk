@@ -10,7 +10,7 @@ export default defineConfig({
     // the app name comes from src/data/site.ts, so renaming the app is a one-line change
     {
       name: 'app-name',
-      transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', site.appName).replaceAll('%APP_SHORT%', site.shortName).replaceAll('%APP_TAGLINE%', site.tagline).replaceAll('%APP_URL%', site.url).replaceAll('%SHARE_TITLE%', site.shareTitle),
+      transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', site.appName).replaceAll('%APP_SHORT%', site.shortName).replaceAll('%APP_TAGLINE%', site.tagline).replaceAll('%APP_URL%', site.url).replaceAll('%SHARE_TITLE%', site.shareTitle).replaceAll('%SEARCH_TITLE%', site.searchTitle),
     },
     tailwindcss(),
     // installable on phones: home-screen icon, full screen, works offline

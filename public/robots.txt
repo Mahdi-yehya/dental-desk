@@ -1,0 +1,13 @@
+# Dental Desk: the public pages can be found in search; the app itself needs an account.
+User-agent: *
+Allow: /
+Disallow: /today
+Disallow: /grades
+Disallow: /chat
+Disallow: /exams
+Disallow: /planner
+Disallow: /settings
+Disallow: /admin
+Disallow: /setup
+
+Sitemap: https://thedentaldesk.app/sitemap.xml

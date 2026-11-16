@@ -10,6 +10,8 @@ export const site = {
   url: 'https://thedentaldesk.app',
   /** the big line on link previews (WhatsApp, Instagram, iMessage) */
   shareTitle: 'Dental Desk: know what you need on the final',
+  /** the title in Google results and the browser tab: the name first, so searching "Dental Desk" finds it */
+  searchTitle: 'Dental Desk: grades, requirements and class chat for BAU dentistry students',
   /** shown on the privacy page for questions and data requests; empty = hidden */
   contactEmail: 'mahdiyehya234@gmail.com',
   /** shown on the front page and the privacy page */
