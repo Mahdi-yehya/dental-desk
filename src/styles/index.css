@@ -22,6 +22,15 @@
   --color-danger-600: #c92a2a;
   --color-danger-700: #a51f1f;
 
+  /* gold: only for quiz challenges (the trophy colour). The user's one exception to one-colour. */
+  --color-gold-50: #fbf3e2;
+  --color-gold-100: #f6e6c1;
+  --color-gold-300: #e8c477;
+  --color-gold-500: #e0a93b;
+  --color-gold-600: #c98f22;
+  --color-gold-800: #6b4a0e;
+  --color-on-gold: #1c1a17;
+
   --color-paper: #f7f3ec;
   --color-surface: #fffdf8;
   --color-ink: #1c1a17;
@@ -74,6 +83,13 @@ textarea,
   --color-brand-700: #e2d9ca;
   --color-brand-800: #f3eee5;
   --color-on-brand: #1c1a17;
+  --color-gold-50: #2a2213;
+  --color-gold-100: #3a2e16;
+  --color-gold-300: #a57d2c;
+  --color-gold-500: #e6b04a;
+  --color-gold-600: #f0c26a;
+  --color-gold-800: #f6dca4;
+  --color-on-gold: #1c1a17;
   --color-danger-50: #2c1717;
   --color-danger-200: #5c2626;
   --color-danger-600: #e5484d;

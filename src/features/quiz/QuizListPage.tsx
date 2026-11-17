@@ -45,12 +45,12 @@ export function QuizTile({ quiz, className = '' }: { quiz: QuizSummary; classNam
     <Link
       to={`/quiz/${quiz.id}`}
       className={`group flex h-full flex-col justify-between gap-6 rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1 ${
-        open ? 'bg-brand-500 text-on-brand shadow-lift' : 'border border-line bg-surface shadow-soft hover:border-brand-300'
+        open ? 'bg-gold-500 text-on-gold shadow-lift' : 'border border-line bg-surface shadow-soft hover:border-brand-300'
       } ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`text-xs font-bold tracking-[0.14em] uppercase ${open ? 'text-on-brand/70' : 'text-muted'}`}>
+          <p className={`text-xs font-bold tracking-[0.14em] uppercase ${open ? 'opacity-70' : 'text-muted'}`}>
             {t.eyebrow}
             {quiz.course_code ? ` · ${quiz.course_code}` : ''}
           </p>
@@ -66,7 +66,7 @@ export function QuizTile({ quiz, className = '' }: { quiz: QuizSummary; classNam
             {quiz.my_seconds !== null && <span className="ml-2 text-xs text-muted">{clock(quiz.my_seconds)}</span>}
           </p>
         ) : (
-          <p className={`text-sm font-semibold ${open ? 'text-on-brand/80' : 'text-muted'}`}>
+          <p className={`text-sm font-semibold ${open ? 'opacity-80' : 'text-muted'}`}>
             {quiz.questions} questions · {Math.round(quiz.time_limit_seconds / 60)} min
           </p>
         )}
@@ -74,19 +74,7 @@ export function QuizTile({ quiz, className = '' }: { quiz: QuizSummary; classNam
           {open ? t.todayCta : t.todayDone} <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </div>
-      {quiz.players > 0 && <p className={`-mt-4 text-xs ${open ? 'text-on-brand/70' : 'text-muted'}`}>{t.played(quiz.players)}</p>}
+      {quiz.players > 0 && <p className={`-mt-4 text-xs ${open ? 'opacity-70' : 'text-muted'}`}>{t.played(quiz.players)}</p>}
     </Link>
   )
-}
-
-/** On Today: the newest open challenge the student hasn't taken, if any. */
-export function QuizOnToday() {
-  const [quiz, setQuiz] = useState<QuizSummary>()
-  useEffect(() => {
-    listQuizzes()
-      .then((l) => setQuiz(l.find((q) => q.my_status === 'new' || q.my_status === 'started')))
-      .catch(() => {})
-  }, [])
-  if (!quiz) return null
-  return <QuizTile quiz={quiz} className="lg:col-span-12" />
 }

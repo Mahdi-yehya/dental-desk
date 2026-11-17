@@ -26,7 +26,7 @@ import { FeedbackForm } from '../feedback/FeedbackForm'
 import { feedbackText } from '../../data/feedback'
 import { Modal } from '../../components/ui/Modal'
 import { FirstMarkCard, hasAnyMark } from '../grades/FirstMarkCard'
-import { QuizOnToday } from '../quiz/QuizListPage'
+import { QuizHero, QuizPopup } from '../quiz/QuizHero'
 import { gradesText } from '../../data/grades'
 import { bandForCourse, cgpa, coursePercent, formatGpa, formatPercent, sgpa } from '../../lib/gpa'
 
@@ -61,7 +61,7 @@ export function TodayPage() {
       <AnnouncementBanner />
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
-        <QuizOnToday />
+        <QuizHero />
         <GradesGlance />
         <Reveal className="lg:col-span-7">
           <NextExam />
@@ -82,6 +82,7 @@ export function TodayPage() {
       </div>
 
       <FeedbackLink />
+      <QuizPopup />
     </>
   )
 }

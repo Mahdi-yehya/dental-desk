@@ -107,7 +107,7 @@ function Intro({ quiz, onStart }: { quiz: QuizSummary; onStart: () => void }) {
       <ul className="mt-6 space-y-2.5">
         {t.rules(Math.round(quiz.time_limit_seconds / 60), quiz.questions).map((r, i) => (
           <motion.li key={r} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.06 }} className="flex items-start gap-2.5 text-sm">
-            <Check size={16} className="mt-0.5 shrink-0 text-brand-500" />
+            <Check size={16} className="mt-0.5 shrink-0 text-gold-600" />
             {r}
           </motion.li>
         ))}
@@ -176,8 +176,8 @@ function Playing({ quiz, run, deadline, onFinish }: { quiz: QuizSummary; run: Qu
           <Timer size={18} className={cn(urgent && 'animate-pulse')} /> {clock(left / 1000)}
         </p>
       </div>
-      <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-brand-100">
-        <div className="h-full rounded-full bg-brand-500 transition-[width] duration-300 ease-linear" style={{ width: `${(left / total) * 100}%` }} />
+      <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-gold-100">
+        <div className="h-full rounded-full bg-gold-500 transition-[width] duration-300 ease-linear" style={{ width: `${(left / total) * 100}%` }} />
       </div>
 
       <AnimatePresence mode="wait">
@@ -275,7 +275,7 @@ function Done({ quiz, result }: { quiz: QuizSummary; result: QuizResult }) {
         </motion.p>
         <div className="mt-5 flex items-center justify-center gap-5 text-sm font-semibold">
           <span className="flex items-center gap-1.5">
-            <Trophy size={16} className="text-brand-500" /> {t.rank(result.rank, result.players)}
+            <Trophy size={16} className="text-gold-600" /> {t.rank(result.rank, result.players)}
           </span>
           <span className="flex items-center gap-1.5 text-muted">
             <Clock size={16} /> {clock(result.seconds)}
@@ -298,7 +298,7 @@ function Done({ quiz, result }: { quiz: QuizSummary; result: QuizResult }) {
                 transition={{ delay: Math.min(k * 0.04, 0.4) }}
                 className={cn('flex items-center gap-3 px-4 py-3', r.is_me && 'bg-brand-50')}
               >
-                <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold', r.rank === 1 ? 'bg-brand-500 text-on-brand' : 'bg-brand-50 text-brand-700')}>
+                <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold', r.rank === 1 ? 'bg-gold-500 text-on-gold' : 'bg-brand-50 text-brand-700')}>
                   {r.rank === 1 ? <Crown size={15} /> : r.rank}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">

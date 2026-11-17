@@ -25,4 +25,11 @@ export const quizText = {
   played: (n: number) => `${n} played`,
   todayCta: 'Take the challenge',
   todayDone: 'See the leaderboard',
+  heroEyebrow: 'Test yourself',
+  heroFacts: (n: number, minutes: number) => `${n} hard questions · ${minutes} minutes · one try`,
+  leader: (name: string, score: number, total: number, time: string) => `Leader: ${name}, ${score}/${total} in ${time}`,
+  noLeader: 'Nobody has played yet. Be the first on the board.',
+  closesIn: (left: string) => `Closes in ${left}`,
+  popupCta: 'Test yourself',
+  popupLater: 'Later',
 }
