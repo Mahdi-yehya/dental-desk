@@ -1,0 +1,207 @@
+-- Quiz challenges: 10 hard questions before an exam, one try each, a leaderboard with full names.
+-- Students only reach these tables through the functions below, which never send the answers
+-- before a student has finished, and time every attempt on the server so it can't be faked.
+-- Safe to run again.
+
+create table if not exists public.quizzes (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,                    -- "Oral Biology I · Mid 2"
+  course_code text,                       -- ORBL223
+  year int,                               -- the year it's meant for (shown as a label)
+  -- [{ "q": "...", "options": ["...", "...", "...", "..."], "answer": 2, "why": "..." }]
+  questions jsonb not null check (jsonb_typeof(questions) = 'array'),
+  time_limit_seconds int not null default 300 check (time_limit_seconds between 30 and 3600),
+  opens_at timestamptz not null default now(),
+  closes_at timestamptz,
+  published boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.quizzes enable row level security;
+
+create table if not exists public.quiz_attempts (
+  quiz_id uuid not null references public.quizzes (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  answers jsonb,
+  score int,
+  seconds numeric(7, 1),
+  primary key (quiz_id, user_id)
+);
+alter table public.quiz_attempts enable row level security;
+create index if not exists quiz_attempts_user_idx on public.quiz_attempts (user_id);
+-- no policies on either table: only the functions below (and the admin, through SQL) touch them
+
+-- A late submit (timer stopped in the browser, phone left on the page) scores 0.
+-- 20 seconds of grace covers a slow network.
+create or replace function private.quiz_grace() returns interval language sql immutable set search_path = '' as $$ select interval '20 seconds' $$;
+
+/** The student's name for the leaderboard: the name they gave, else "Student". */
+create or replace function private.student_name(p_user uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select nullif(trim(value ->> 'name'), '') from public.user_data where user_id = p_user and key = 'profile'), 'Student')
+$$;
+
+/** Published quizzes, newest first, with how many have played and where the student stands. */
+create or replace function public.quiz_list()
+returns table (
+  id uuid, title text, course_code text, year int, questions int, time_limit_seconds int,
+  opens_at timestamptz, closes_at timestamptz, players bigint,
+  my_status text, my_score int, my_seconds numeric
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select q.id, q.title, q.course_code, q.year, jsonb_array_length(q.questions), q.time_limit_seconds,
+    q.opens_at, q.closes_at,
+    (select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null),
+    case
+      when me.finished_at is not null then 'done'
+      when me.started_at is not null and now() > me.started_at + make_interval(secs => q.time_limit_seconds) + private.quiz_grace() then 'expired'
+      when me.started_at is not null then 'started'
+      else 'new'
+    end,
+    me.score, me.seconds
+  from public.quizzes q
+  left join public.quiz_attempts me on me.quiz_id = q.id and me.user_id = (select auth.uid())
+  where q.published and q.opens_at <= now()
+  order by q.opens_at desc
+$$;
+
+/**
+ * Starts (or resumes) the student's one try. The clock starts on the first call and keeps
+ * running if they leave. Returns the questions without their answers.
+ */
+create or replace function public.quiz_start(p_quiz uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := (select auth.uid());
+  q public.quizzes;
+  a public.quiz_attempts;
+begin
+  if me is null then raise exception 'Sign in first'; end if;
+  select * into q from public.quizzes where id = p_quiz and published and opens_at <= now();
+  if not found then raise exception 'This quiz isn''t open'; end if;
+  if q.closes_at is not null and now() > q.closes_at then raise exception 'This quiz has closed'; end if;
+
+  insert into public.quiz_attempts (quiz_id, user_id) values (p_quiz, me) on conflict do nothing;
+  select * into a from public.quiz_attempts where quiz_id = p_quiz and user_id = me;
+  if a.finished_at is not null then raise exception 'You already took this quiz'; end if;
+
+  return jsonb_build_object(
+    'started_at', a.started_at,
+    'deadline', a.started_at + make_interval(secs => q.time_limit_seconds),
+    'now', now(),
+    'questions', (select jsonb_agg(jsonb_build_object('q', x -> 'q', 'options', x -> 'options') order by i) from jsonb_array_elements(q.questions) with ordinality as t(x, i))
+  );
+end;
+$$;
+
+/**
+ * Hands in the answers (an array of option indexes, null for skipped). Scores on the server,
+ * then returns the result with every answer and why, and the student's rank.
+ */
+create or replace function public.quiz_submit(p_quiz uuid, p_answers jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := (select auth.uid());
+  q public.quizzes;
+  a public.quiz_attempts;
+  took numeric;
+  late boolean;
+  points int := 0;
+begin
+  if me is null then raise exception 'Sign in first'; end if;
+  select * into q from public.quizzes where id = p_quiz;
+  select * into a from public.quiz_attempts where quiz_id = p_quiz and user_id = me for update;
+  if not found then raise exception 'Start the quiz first'; end if;
+  if a.finished_at is not null then raise exception 'You already took this quiz'; end if;
+
+  took := extract(epoch from now() - a.started_at);
+  late := took > q.time_limit_seconds + extract(epoch from private.quiz_grace());
+  if not late and jsonb_typeof(p_answers) = 'array' then
+    select count(*) into points
+    from jsonb_array_elements(q.questions) with ordinality as t(x, i)
+    where (p_answers -> (i::int - 1)) = (x -> 'answer');
+  end if;
+
+  update public.quiz_attempts
+  set finished_at = now(), answers = case when jsonb_typeof(p_answers) = 'array' then p_answers else '[]'::jsonb end,
+      score = points, seconds = least(took, q.time_limit_seconds)
+  where quiz_id = p_quiz and user_id = me;
+
+  return public.quiz_result(p_quiz) || jsonb_build_object('late', late);
+end;
+$$;
+
+/** A finished student's result: score, rank, and each question with the right answer and why. */
+create or replace function public.quiz_result(p_quiz uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := (select auth.uid());
+  q public.quizzes;
+  a public.quiz_attempts;
+begin
+  select * into q from public.quizzes where id = p_quiz;
+  select * into a from public.quiz_attempts where quiz_id = p_quiz and user_id = me;
+  if a.finished_at is null then raise exception 'Finish the quiz first'; end if;
+  return jsonb_build_object(
+    'score', a.score,
+    'total', jsonb_array_length(q.questions),
+    'seconds', a.seconds,
+    'rank', (select count(*) + 1 from public.quiz_attempts o where o.quiz_id = p_quiz and o.finished_at is not null
+              and (o.score > a.score or (o.score = a.score and o.seconds < a.seconds))),
+    'players', (select count(*) from public.quiz_attempts o where o.quiz_id = p_quiz and o.finished_at is not null),
+    'review', (select jsonb_agg(jsonb_build_object('q', x -> 'q', 'options', x -> 'options', 'answer', x -> 'answer', 'why', x -> 'why', 'yours', a.answers -> (i::int - 1)) order by i)
+               from jsonb_array_elements(q.questions) with ordinality as t(x, i))
+  );
+end;
+$$;
+
+/** Everyone who finished, best first: score, then fastest. Names are shown in full (the quiz says so before starting). */
+create or replace function public.quiz_leaderboard(p_quiz uuid)
+returns table (rank bigint, name text, score int, seconds numeric, is_me boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select rank() over (order by a.score desc, a.seconds asc), private.student_name(a.user_id), a.score, a.seconds, a.user_id = (select auth.uid())
+  from public.quiz_attempts a
+  join public.quizzes q on q.id = a.quiz_id and q.published
+  where a.quiz_id = p_quiz and a.finished_at is not null and (select auth.uid()) is not null
+  order by a.score desc, a.seconds asc
+  limit 200
+$$;
+
+revoke all on function public.quiz_list() from public, anon;
+revoke all on function public.quiz_start(uuid) from public, anon;
+revoke all on function public.quiz_submit(uuid, jsonb) from public, anon;
+revoke all on function public.quiz_result(uuid) from public, anon;
+revoke all on function public.quiz_leaderboard(uuid) from public, anon;
+grant execute on function public.quiz_list() to authenticated;
+grant execute on function public.quiz_start(uuid) to authenticated;
+grant execute on function public.quiz_submit(uuid, jsonb) to authenticated;
+grant execute on function public.quiz_result(uuid) to authenticated;
+grant execute on function public.quiz_leaderboard(uuid) to authenticated;
+revoke all on function private.student_name(uuid) from public, anon, authenticated;

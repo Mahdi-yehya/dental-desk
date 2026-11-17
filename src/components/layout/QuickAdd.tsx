@@ -28,8 +28,9 @@ export function QuickAdd() {
   const [sheet, setSheet] = useState<Sheet>(null)
   const [, setExams] = useExams()
 
-  // a Chat thread and a live room have their own message box at the bottom
-  if (pathname.startsWith('/chat/post/') || pathname.endsWith('/live')) return null
+  // a Chat thread and a live room have their own message box at the bottom;
+  // a timed quiz shouldn't have a button floating over its answers
+  if (pathname.startsWith('/chat/post/') || pathname.endsWith('/live') || pathname.startsWith('/quiz/')) return null
 
   const pick = (id: (typeof actions)[number]['id']) => {
     setOpen(false)

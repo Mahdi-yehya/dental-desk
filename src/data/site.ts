@@ -29,7 +29,7 @@ export const invite = {
   copied: 'Link copied. Paste it in your class group.',
 }
 
-export type NavIcon = 'today' | 'chat' | 'exams' | 'grades' | 'planner' | 'settings' | 'admin'
+export type NavIcon = 'today' | 'chat' | 'exams' | 'grades' | 'planner' | 'quiz' | 'settings' | 'admin'
 
 export interface NavItem {
   to: string
@@ -49,6 +49,7 @@ export const nav: NavItem[] = [
   { to: '/chat', label: 'Chat', icon: 'chat', mobile: true },
   { to: '/exams', label: 'Exams & focus', icon: 'exams', mobile: true },
   { to: '/planner', label: 'Planner', icon: 'planner', mobile: true },
+  { to: '/quiz', label: 'Quiz', icon: 'quiz', mobile: false },
   { to: '/admin', label: 'Admin', icon: 'admin', mobile: false, adminOnly: true },
   { to: '/settings', label: 'Settings', icon: 'settings', mobile: false },
 ]

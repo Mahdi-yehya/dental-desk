@@ -6,6 +6,7 @@ Disallow: /grades
 Disallow: /chat
 Disallow: /exams
 Disallow: /planner
+Disallow: /quiz
 Disallow: /settings
 Disallow: /admin
 Disallow: /setup

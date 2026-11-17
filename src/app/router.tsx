@@ -6,6 +6,8 @@ import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { PrivacyPage } from '../features/legal/PrivacyPage'
 import { UnsubscribePage } from '../features/unsubscribe/UnsubscribePage'
+import { QuizListPage } from '../features/quiz/QuizListPage'
+import { QuizPage } from '../features/quiz/QuizPage'
 import { TodayPage } from '../features/today/TodayPage'
 import { ChatHome } from '../features/chat/ChatHome'
 import { CourseBoard } from '../features/chat/CourseBoard'
@@ -47,6 +49,8 @@ export const router = createBrowserRouter([
           { path: '/grades', element: <GradesPage /> },
           { path: '/grades/:courseId', element: <CoursePage /> },
           { path: '/planner', element: <PlannerPage /> },
+          { path: '/quiz', element: <QuizListPage /> },
+          { path: '/quiz/:quizId', element: <QuizPage /> },
           { path: '/settings', element: <SettingsPage /> },
         ],
       },

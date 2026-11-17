@@ -1,0 +1,28 @@
+/** Words for the quiz challenges: 10 hard questions before an exam, one try, a leaderboard. */
+export const quizText = {
+  eyebrow: 'Quiz',
+  title: 'Exam challenges',
+  intro: 'Ten hard questions before the exam. One try each. See where you rank.',
+  empty: 'No challenge right now. One goes up before the next big exam.',
+  rules: (minutes: number, n: number) => [
+    `${n} questions, ${minutes} minutes`,
+    'One try. The clock keeps running if you leave',
+    'Ranked by score, then by who finished fastest',
+    'Your full name and score show on the leaderboard',
+  ],
+  start: 'Start the challenge',
+  resume: 'Back to the quiz',
+  next: 'Next',
+  back: 'Back',
+  finish: 'Hand in',
+  finishEarly: (left: number) => `Hand in with ${left} unanswered?`,
+  timeUp: 'Time’s up',
+  late: 'Time ran out before your answers came in, so this try scored 0.',
+  yourScore: 'Your score',
+  rank: (rank: number, players: number) => `#${rank} of ${players}`,
+  review: 'The answers',
+  leaderboard: 'Leaderboard',
+  played: (n: number) => `${n} played`,
+  todayCta: 'Take the challenge',
+  todayDone: 'See the leaderboard',
+}

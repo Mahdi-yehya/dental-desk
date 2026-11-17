@@ -27,7 +27,7 @@ export function InstallNudge() {
   const prompt = useInstallPrompt()
   const { pathname } = useLocation()
   const [show, setShow] = useState(false)
-  const wanted = hasAnyMark(semesters) && !seen() && !isInstalled() && !pathname.startsWith('/chat/post/')
+  const wanted = hasAnyMark(semesters) && !seen() && !isInstalled() && !pathname.startsWith('/chat/post/') && !pathname.startsWith('/quiz/')
 
   // wait until the mark sheet (or any other sheet) has closed
   useEffect(() => {
