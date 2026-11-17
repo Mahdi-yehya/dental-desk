@@ -20,6 +20,7 @@ import { AccountActions, AccountCard } from './AccountCard'
 import { RemindersCard } from './RemindersCard'
 import { FeedbackForm } from '../feedback/FeedbackForm'
 import { InviteButton } from '../invite/InviteButton'
+import { ReferralCount } from '../invite/ReferralCount'
 import { feedbackText } from '../../data/feedback'
 import { useSync } from '../../lib/sync'
 
@@ -107,6 +108,7 @@ export function SettingsPage() {
           <CardTitle>{invite.button}</CardTitle>
           <p className="-mt-1 mb-4 text-sm text-muted">{invite.hint}</p>
           <InviteButton />
+          <ReferralCount />
         </Card>
         <AccountCard />
         <RemindersCard />

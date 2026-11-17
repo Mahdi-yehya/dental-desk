@@ -32,4 +32,8 @@ export const quizText = {
   closesIn: (left: string) => `Closes in ${left}`,
   popupCta: 'Test yourself',
   popupLater: 'Later',
+  share: 'Share my score',
+  shareText: (score: number, total: number, title: string, rank: number, players: number) =>
+    `I got ${score}/${total} on the ${title} challenge on Dental Desk (#${rank} of ${players}). Can you beat me?`,
+  shareSaved: 'Image saved and message copied. Paste it in your class group.',
 }

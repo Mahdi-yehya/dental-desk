@@ -7,7 +7,7 @@
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { localNow, prefsFrom, remindersFor, replyAlert } from './reminders.ts'
-import { APP_URL, emailsFor, PRIORITY, quizEmail, quizLastCall, renderEmail, renderPlain, type Email } from './emails.ts'
+import { APP_URL, emailsFor, inviteEmail, PRIORITY, quizEmail, quizLastCall, renderEmail, renderPlain, type Email } from './emails.ts'
 
 const FUNCTION_URL = `${Deno.env.get('SUPABASE_URL')}/functions/v1/send-reminders`
 /** Resend's free plan sends 100 a day, and sign-up codes use the same account: keep room for them. */
@@ -230,7 +230,7 @@ async function runPush(force?: boolean) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const secrets = await keys()
-  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean; user_id?: string; variant?: string }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean; user_id?: string; variant?: string; campaign?: string }
 
   // "Stop these emails": from the link in an email (via the app's /unsubscribe page) or the mail app's one-tap Unsubscribe
   const query = new URL(req.url).searchParams
@@ -348,6 +348,34 @@ Deno.serve(async (req) => {
         }
       }
       const ok = await sendEmail(apiKey, secrets.unsubscribe_secret, s, body.send ? e : { ...e, subject: `[Test] ${e.subject}` }, last)
+      if (ok) sent++
+      else if (body.send) await admin.from('notification_log').delete().eq('user_id', s.id).eq('key', e.key)
+      await new Promise((r) => setTimeout(r, 600))
+    }
+    return json({ to: targets.length, sent, alreadySent: skipped, test: !body.send })
+  }
+
+  // "Bring your class": a plain note from Mahdi with each student's own invite link.
+  // Without send, only to the admins as a test; with send, once per campaign to every student with emails on.
+  if (body.action === 'invite-email' && body.campaign && /^[a-z0-9-]{1,40}$/.test(body.campaign)) {
+    const apiKey = Deno.env.get('RESEND_API_KEY')
+    if (!apiKey) return json({ error: 'no RESEND_API_KEY secret' }, 400)
+    const all = await students()
+    const { data: admins } = await admin.from('admins').select('user_id')
+    const adminIds = new Set((admins ?? []).map((a) => a.user_id))
+    const targets = body.send ? all.filter((s) => prefsFrom(s.data.reminders).email !== false) : all.filter((s) => adminIds.has(s.id))
+    let sent = 0
+    let skipped = 0
+    for (const s of targets) {
+      const e = inviteEmail(s.id, body.campaign, s.name)
+      if (body.send) {
+        const { error } = await admin.from('notification_log').insert({ user_id: s.id, key: e.key })
+        if (error) {
+          skipped++
+          continue
+        }
+      }
+      const ok = await sendEmail(apiKey, secrets.unsubscribe_secret, s, body.send ? e : { ...e, subject: `[Test] ${e.subject}` }, true)
       if (ok) sent++
       else if (body.send) await admin.from('notification_log').delete().eq('user_id', s.id).eq('key', e.key)
       await new Promise((r) => setTimeout(r, 600))

@@ -30,3 +30,15 @@ describe('quiz last call', () => {
     console.log('\n' + text)
   })
 })
+
+describe('invite email', () => {
+  it('carries the student’s own link and reads like a note', async () => {
+    const { inviteEmail, renderPlain } = await import('../../supabase/functions/send-reminders/emails')
+    const e = inviteEmail('9bfd711d-68dc-4cfe-af03-4186554d304a', 'invite-1', 'Nour Saheli')
+    expect(e.key).toBe('email:invite-1')
+    const { text } = renderPlain(e, 'https://x/unsub')
+    expect(text).toContain('Hi Nour,')
+    expect(text).toContain('https://thedentaldesk.app/?ref=9bfd711d')
+    expect(text).toContain('Mahdi')
+  })
+})

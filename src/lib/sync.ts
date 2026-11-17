@@ -40,6 +40,9 @@ const setState = (patch: Partial<SyncState>) => {
   listeners.forEach((l) => l())
 }
 
+/** The sync state right now, outside React (e.g. the signed-in account for an invite link). */
+export const syncState = () => state
+
 export const useSync = () =>
   useSyncExternalStore(
     (l) => {

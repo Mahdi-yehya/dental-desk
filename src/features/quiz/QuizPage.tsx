@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Check, Clock, Crown, Timer, Trophy, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Clock, Crown, Share2, Timer, Trophy, X } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { cn } from '../../components/ui/cn'
 import { quizText as t } from '../../data/quiz'
+import { shareScore } from './shareScore'
 import { clock, leaderboard, listQuizzes, quizResult, startQuiz, submitQuiz, type LeaderRow, type QuizResult, type QuizRun, type QuizSummary } from './api'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -282,6 +283,7 @@ function Done({ quiz, result }: { quiz: QuizSummary; result: QuizResult }) {
           </span>
         </div>
         {result.late && <p className="mt-4 text-sm text-brand-700">{t.late}</p>}
+        {!result.late && <ShareButton quiz={quiz} result={result} />}
       </Card>
 
       <section>
@@ -343,5 +345,27 @@ function Done({ quiz, result }: { quiz: QuizSummary; result: QuizResult }) {
         </ol>
       </section>
     </div>
+  )
+}
+
+/** Sends the gold score card with the student's own link: the quiz is how classmates find the app. */
+function ShareButton({ quiz, result }: { quiz: QuizSummary; result: QuizResult }) {
+  const [busy, setBusy] = useState(false)
+  return (
+    <motion.button
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.4 }}
+      whileTap={{ scale: 0.97 }}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true)
+        await shareScore(quiz, result)
+        setBusy(false)
+      }}
+      className="mx-auto mt-6 flex h-12 cursor-pointer items-center gap-2 rounded-2xl bg-gold-500 px-6 text-sm font-bold text-on-gold shadow-lift transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+    >
+      <Share2 size={17} /> {t.share}
+    </motion.button>
   )
 }

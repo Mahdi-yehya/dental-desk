@@ -1,10 +1,11 @@
 import { invite, site } from '../../data/site'
 import { showToast } from '../../lib/toast'
+import { personalLink } from '../../lib/referral'
 
 export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed'
 
-/** The link for a course's chat, or the front page. */
-export const inviteUrl = (courseCode?: string) => (courseCode ? `${site.url}/chat/${courseCode}` : site.url)
+/** The link for a course's chat, or the front page, with the student's own invite code. */
+export const inviteUrl = (courseCode?: string) => personalLink(courseCode ? `/chat/${courseCode}` : '/')
 
 /**
  * Opens the phone's share sheet (WhatsApp, Instagram, Messages…) with a ready message.

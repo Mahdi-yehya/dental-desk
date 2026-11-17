@@ -186,6 +186,25 @@ export function quizLastCall(quiz: { id: string; title: string; questions: numbe
   }
 }
 
+/**
+ * "Bring your class": a plain note from Mahdi with the student's own invite link
+ * (?ref= the first 8 characters of their account id; supabase/referrals.sql credits whoever joins).
+ */
+export function inviteEmail(userId: string, campaign: string, name?: string): Email {
+  const hi = firstName(name)
+  return {
+    key: `email:${campaign}`,
+    kind: 'week',
+    subject: 'A small favour',
+    heading: hi ? `Hi ${hi},` : 'Hi,',
+    lines: [
+      'Thanks for using Dental Desk. It gets better with every classmate who joins: more people in Chat to answer questions, and a bigger leaderboard on the exam quizzes.',
+      'If you have a minute, send your class this link. It’s yours, so everyone who joins with it shows up as invited by you in Settings:',
+    ],
+    cta: { label: 'Thanks,\nMahdi', path: `/?ref=${userId.slice(0, 8)}` },
+  }
+}
+
 /** The plain version: just the words and the link, like an email typed by hand. */
 export function renderPlain(e: Email, unsubscribeUrl: string) {
   const url = `${APP_URL}${e.cta.path}`

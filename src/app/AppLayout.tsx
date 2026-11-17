@@ -9,10 +9,17 @@ import { InstallNudge } from '../components/layout/InstallNudge'
 import { ThemeToggle } from '../components/layout/ThemeToggle'
 import { GradesAssistant } from '../features/grades/assistant/GradesAssistant'
 import { closeAssistant, useAssistantOpen } from '../lib/ui'
+import { useSync } from '../lib/sync'
+import { claimReferral } from '../lib/referral'
 
 export function AppLayout() {
   const { pathname } = useLocation()
   const assistantOpen = useAssistantOpen()
+  const { userId } = useSync()
+  // came through a classmate's invite link: credit them now that this account exists
+  useEffect(() => {
+    if (userId) void claimReferral()
+  }, [userId])
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])

@@ -27,6 +27,10 @@ export const invite = {
   text: 'I’m using Dental Desk for grades, exam planning and our class chat. It shows exactly what you need on the final. Join here:',
   courseText: (code: string) => `Join our ${code} chat on Dental Desk so we can help each other before the exam:`,
   copied: 'Link copied. Paste it in your class group.',
+  /** under the button: who joined through the student's own link */
+  broughtNone: 'Your link is personal: classmates who join with it show up here.',
+  brought: (n: number, names: string[]) =>
+    `You brought ${n} classmate${n === 1 ? '' : 's'}${names.length ? `: ${names.slice(0, 3).join(', ')}${n > 3 ? ` and ${n - 3} more` : ''}` : ''}`,
 }
 
 export type NavIcon = 'today' | 'chat' | 'exams' | 'grades' | 'planner' | 'quiz' | 'settings' | 'admin'
