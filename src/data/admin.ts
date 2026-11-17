@@ -15,7 +15,7 @@ export const adminText = {
     hardest: 'Hardest questions',
     hardestHint: 'Share who got each one right, lowest first',
     answers: 'Answers',
-    unfinished: 'Still playing',
+    unfinished: 'Started, didn’t hand in',
     closed: 'Closed',
     open: 'Open',
     draft: 'Not published',

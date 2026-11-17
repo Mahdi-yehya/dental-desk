@@ -288,7 +288,9 @@ begin
     q.opens_at, q.closes_at, q.published,
     (select count(*) from public.quiz_audience(q.id)),
     (select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null),
-    (select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is null),
+    -- playing right now: started, not handed in, and still within the time limit
+    (select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is null
+       and now() <= a.started_at + make_interval(secs => q.time_limit_seconds) + private.quiz_grace()),
     (select round(avg(a.score), 1) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null),
     (select max(a.score) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null),
     (select min(a.seconds) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null)
