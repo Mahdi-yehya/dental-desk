@@ -268,3 +268,71 @@ as $$
 $$;
 revoke all on function public.quiz_audience(uuid) from public, anon, authenticated;
 grant execute on function public.quiz_audience(uuid) to service_role;
+
+-- The admin's view: every quiz with its numbers, and one quiz's full results. Admin only.
+create or replace function public.admin_quizzes()
+returns table (
+  id uuid, title text, course_code text, year int, questions int, time_limit_seconds int,
+  opens_at timestamptz, closes_at timestamptz, published boolean,
+  invited bigint, played bigint, started bigint, avg_score numeric, best_score int, fastest numeric
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  return query
+  select q.id, q.title, q.course_code, q.year, jsonb_array_length(q.questions), q.time_limit_seconds,
+    q.opens_at, q.closes_at, q.published,
+    (select count(*) from public.quiz_audience(q.id)),
+    (select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null),
+    (select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is null),
+    (select round(avg(a.score), 1) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null),
+    (select max(a.score) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null),
+    (select min(a.seconds) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null)
+  from public.quizzes q
+  order by q.opens_at desc;
+end;
+$$;
+
+create or replace function public.admin_quiz_detail(p_quiz uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  q public.quizzes;
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  select * into q from public.quizzes where id = p_quiz;
+  if not found then raise exception 'No such quiz'; end if;
+  return jsonb_build_object(
+    'questions', (
+      select jsonb_agg(jsonb_build_object(
+        'q', x -> 'q', 'options', x -> 'options', 'answer', x -> 'answer',
+        'right', (select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null and a.answers -> (i::int - 1) = x -> 'answer'),
+        'picks', (select jsonb_agg((select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null and a.answers -> (i::int - 1) = to_jsonb(o::int - 1)) order by o)
+                  from generate_series(1, jsonb_array_length(x -> 'options')) o)
+      ) order by i)
+      from jsonb_array_elements(q.questions) with ordinality t(x, i)
+    ),
+    'attempts', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'name', private.student_name(a.user_id), 'email', u.email, 'score', a.score, 'seconds', a.seconds,
+        'started_at', a.started_at, 'finished_at', a.finished_at, 'answers', a.answers
+      ) order by a.finished_at is null, a.score desc nulls last, a.seconds asc nulls last)
+      from public.quiz_attempts a join auth.users u on u.id = a.user_id
+      where a.quiz_id = q.id
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+
+revoke all on function public.admin_quizzes() from public, anon;
+revoke all on function public.admin_quiz_detail(uuid) from public, anon;
+grant execute on function public.admin_quizzes() to authenticated;
+grant execute on function public.admin_quiz_detail(uuid) to authenticated;

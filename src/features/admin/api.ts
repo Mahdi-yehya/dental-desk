@@ -112,3 +112,32 @@ export async function pushAnnouncement(id: string): Promise<{ sent: number; devi
   if (error) throw new Error(error.message)
   return data as { sent: number; devices: number }
 }
+
+// ---- quizzes ----
+export interface AdminQuiz {
+  id: string
+  title: string
+  course_code: string | null
+  year: number | null
+  questions: number
+  time_limit_seconds: number
+  opens_at: string
+  closes_at: string | null
+  published: boolean
+  /** students the quiz is for (who got the card and the email) */
+  invited: number
+  played: number
+  /** started and not handed in yet */
+  started: number
+  avg_score: number | null
+  best_score: number | null
+  fastest: number | null
+}
+
+export interface AdminQuizDetail {
+  questions: { q: string; options: string[]; answer: number; right: number; picks: number[] }[]
+  attempts: { name: string; email: string; score: number | null; seconds: number | null; started_at: string; finished_at: string | null; answers: (number | null)[] | null }[]
+}
+
+export const adminQuizzes = async () => check(await db().rpc('admin_quizzes')) as AdminQuiz[]
+export const adminQuizDetail = async (id: string) => check(await db().rpc('admin_quiz_detail', { p_quiz: id })) as AdminQuizDetail

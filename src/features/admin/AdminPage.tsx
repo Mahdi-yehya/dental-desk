@@ -13,9 +13,10 @@ import { StudentsTab } from './StudentsTab'
 import { ModerationTab } from './ModerationTab'
 import { AnnouncementsTab } from './AnnouncementsTab'
 import { FeedbackTab } from './FeedbackTab'
+import { QuizzesTab } from './QuizzesTab'
 
-type Tab = 'overview' | 'students' | 'moderation' | 'feedback' | 'announcements'
-const tabs: Tab[] = ['overview', 'students', 'moderation', 'feedback', 'announcements']
+type Tab = 'overview' | 'students' | 'quizzes' | 'moderation' | 'feedback' | 'announcements'
+const tabs: Tab[] = ['overview', 'students', 'quizzes', 'moderation', 'feedback', 'announcements']
 const isTab = (v: string | null): v is Tab => tabs.includes(v as Tab)
 
 /** The admin's page: numbers, students (with Chat mutes), moderation, feedback, and announcements. Only the admin account can open it. */
@@ -44,6 +45,7 @@ export function AdminPage() {
           <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
             {tab === 'overview' && <OverviewTab onOpen={(t) => setParams({ tab: t }, { replace: true })} />}
             {tab === 'students' && <StudentsTab />}
+            {tab === 'quizzes' && <QuizzesTab />}
             {tab === 'moderation' && <ModerationTab />}
             {tab === 'feedback' && <FeedbackTab />}
             {tab === 'announcements' && <AnnouncementsTab />}
