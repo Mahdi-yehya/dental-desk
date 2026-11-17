@@ -1,0 +1,175 @@
+{
+  "title": "Oral Biology I · Dentin",
+  "course_code": "ORBL223",
+  "course_name": "Oral Biology I",
+  "year": 2,
+  "time_limit_seconds": 480,
+  "source": "Fatima's Dentin lectures 1–4 (structure & function, histology, changes and types, clinical)",
+  "questions": [
+    {
+      "q": "Compared with coronal dentin, root dentin:",
+      "options": [
+        "Forms faster and is more highly mineralized",
+        "Forms more slowly, is less mineralized and has less phosphophoryn",
+        "Has more phosphophoryn and fewer major tubule branches",
+        "Has an outer layer whose collagen runs perpendicular to the root surface"
+      ],
+      "answer": 1,
+      "why": "Lecture 1: root dentin forms more slowly, is less mineralized and has less phosphophoryn; its outer layer (the mantle-dentin equivalent) has fibers parallel to the root surface. Lecture 2: major branches are more frequent in root dentin."
+    },
+    {
+      "q": "Which statement about incremental lines in dentin is correct?",
+      "options": [
+        "Contour lines of Owen are hypermineralized lines laid down daily",
+        "Von Ebner lines run parallel to the dentinal tubules",
+        "Von Ebner lines are 4–8 µm apart in the crown and much closer in the root",
+        "Dentin formed after birth is usually of better quality than prenatal dentin"
+      ],
+      "answer": 2,
+      "why": "Lecture 2: von Ebner lines reflect daily deposition, run at right angles to the tubules, 4–8 µm apart in the crown and much less in the root. Owen lines are accentuated, hypocalcified lines; prenatal dentin is usually of better quality."
+    },
+    {
+      "q": "Which statement describes von Korff’s fibers?",
+      "options": [
+        "Thin type I collagen fibrils running parallel to the future DEJ",
+        "Type I fibrils at right angles to the tubules in intertubular dentin",
+        "Large type III collagen fibrils with fibronectin, running perpendicular to the DEJ",
+        "Collagen-poor fibrils forming the walls of the dentinal tubules"
+      ],
+      "answer": 2,
+      "why": "Lecture 1: the first sign of dentin formation is von Korff’s fibers: large-diameter (0.1–0.2 µm) type III collagen associated with fibronectin, perpendicular to the DEJ. The smaller type I fibrils parallel to the DEJ come after."
+    },
+    {
+      "q": "After severe injury kills the odontoblasts, the dentin laid down is:",
+      "options": [
+        "Reactionary dentin, made by the surviving original odontoblasts",
+        "Reparative dentin, made by odontoblast-like cells from undifferentiated ectomesenchymal cells",
+        "Regular secondary dentin, laid evenly around the pulp",
+        "Reactionary dentin, with more and straighter tubules"
+      ],
+      "answer": 1,
+      "why": "Lecture 3: severe injury → odontoblasts degenerate → undifferentiated ectomesenchymal cells form odontoblast-like cells → reparative dentin with fewer, more twisted tubules. Reactionary dentin follows a non-lethal stimulus and is made by preexisting living odontoblasts."
+    },
+    {
+      "q": "The lateral branches (canaliculi) of dentinal tubules are:",
+      "options": [
+        "≤1 µm wide, at right angles every 1–2 µm, with major branches more frequent in root dentin",
+        "≤1 µm wide, at right angles every 1–2 µm, with major branches more frequent in coronal dentin",
+        "About 5 µm wide, parallel to the main tubule, found only at the DEJ",
+        "≤1 µm wide, every 10–20 µm, and absent from root dentin"
+      ],
+      "answer": 0,
+      "why": "Lecture 2: canaliculi are 1 µm or less, arise at about right angles every 1–2 µm along the tubule, and major branches occur more frequently in root dentin than in coronal dentin."
+    },
+    {
+      "q": "Why was the transduction theory of dentin sensitivity rejected?",
+      "options": [
+        "No nerve endings were found reaching the DEJ",
+        "No neurotransmitters or synapses link the odontoblast process to the nerve endings",
+        "Dentinal fluid was shown not to move inside the tubules",
+        "Odontoblasts were shown not to come from neural crest cells"
+      ],
+      "answer": 1,
+      "why": "Lecture 3: the transduction theory (odontoblast process as the receptor) was rejected because there are no neurotransmitters or synapses between it and the nerve endings. The missing nerve endings at the DEJ disproved the direct innervation theory."
+    },
+    {
+      "q": "Intact proteoglycans are concentrated in predentin. What is their proposed role?",
+      "options": [
+        "Promoting mineral deposition, like dentin phosphophoryn",
+        "Serving as the template for crystals inside matrix vesicles",
+        "Anchoring the odontoblastic process to the tubule wall",
+        "Preventing premature mineralization while collagen fibrils mature"
+      ],
+      "answer": 3,
+      "why": "Lecture 1: intact proteoglycans are more concentrated in predentin and are believed to prevent premature mineralization while the collagen fibrils mature and reach the right size. DPP and DSP are the promoters."
+    },
+    {
+      "q": "A ground section shows unmineralized areas near the DEJ where calcospherites failed to fuse. Which is true about them?",
+      "options": [
+        "They look black because their tubules are filled with air",
+        "Tubules pass through them, but peritubular dentin is absent",
+        "They are found mainly in root dentin next to the cementum",
+        "They are more common after taking too much vitamin D"
+      ],
+      "answer": 1,
+      "why": "Lecture 2: this is interglobular dentin. Tubules pass through it but intratubular (peritubular) dentin is absent. It is more common with vitamin D deficiency or high fluoride. Black air-filled tubules are dead tracts; the granular zone next to cementum is Tomes’ granular layer."
+    },
+    {
+      "q": "Why must the smear layer be removed before applying a dentin bonding agent?",
+      "options": [
+        "It may harbor bacteria and gives a difficult surface to bond to",
+        "It opens the dentinal tubules and makes the tooth sensitive",
+        "It is purely mineral, so it blocks the etchant",
+        "It forms only inside the tubules, blocking the primer"
+      ],
+      "answer": 0,
+      "why": "Lecture 4: the smear layer has an advantage (it occludes the tubules) but may harbor bacteria and is a difficult surface to adhere to, so removing it is a prerequisite. It has a superficial layer plus smear plugs inside the tubules."
+    },
+    {
+      "q": "During tertiary dentin formation, which proteins are up-regulated?",
+      "options": [
+        "Collagen, DSP and DMP1",
+        "Dentin phosphophoryn and dentin sialoprotein",
+        "Intact proteoglycans and phosphophoryn",
+        "Bone sialoprotein (BSP) and osteopontin"
+      ],
+      "answer": 3,
+      "why": "Lecture 3: in tertiary dentin, collagen, DSP and DMP1 are down-regulated while BSP and osteopontin are up-regulated."
+    },
+    {
+      "q": "Which statement about dentinal tubules is FALSE?",
+      "options": [
+        "They are wider near the pulp than at the DEJ",
+        "Tubules per unit area, pulpal surface vs outer surface, is about 4:1",
+        "There are more tubules per unit area in the root than in the crown",
+        "They follow a straight course in deciduous teeth"
+      ],
+      "answer": 2,
+      "why": "Lecture 2: there are MORE tubules per unit area in the crown than in the root. The others are true: larger diameter near the pulp, a 4:1 ratio, and straight tubules in deciduous teeth."
+    },
+    {
+      "q": "What mainly starts mineralization of circumpulpal dentin?",
+      "options": [
+        "Collagen–phosphophoryn complexes, whose negative charge templates hydroxyapatite",
+        "Matrix vesicles budding from the odontoblastic process",
+        "Intact proteoglycans concentrated in the predentin",
+        "Phospholipid membranes of ruptured matrix vesicles"
+      ],
+      "answer": 0,
+      "why": "Lecture 1: matrix vesicles mineralize mantle dentin. Circumpulpal (and late mantle) dentin is mineralized by collagen–phosphophoryn complexes acting as nucleators of hydroxyapatite."
+    },
+    {
+      "q": "Regular secondary dentin:",
+      "options": [
+        "Is formed before eruption and makes up the bulk of the tooth",
+        "Is laid down faster than primary dentin, with more tubules",
+        "Is deposited more on the pulpal floor than the walls in multirooted teeth",
+        "Is formed by replacement cells after the original odontoblasts die"
+      ],
+      "answer": 2,
+      "why": "Lecture 3: secondary dentin forms after root completion, by the same odontoblasts, much more slowly, with fewer tubules, and more on the pulpal floor than the sides in multirooted teeth."
+    },
+    {
+      "q": "Peritubular (intratubular) dentin:",
+      "options": [
+        "Is the main body of dentin, with collagen at right angles to the tubules",
+        "Is hypomineralized and rich in collagen",
+        "Lines the tubules in interglobular dentin and near the pulp",
+        "Is about 40% more mineralized than intertubular dentin and slowly narrows the lumen"
+      ],
+      "answer": 3,
+      "why": "Lecture 2: peritubular dentin is hypermineralized (about 40% more than intertubular), has little collagen, forms the tubule walls except near the pulp, and its slow formation reduces the lumen. It is absent in interglobular dentin."
+    },
+    {
+      "q": "Which is true of a dead tract?",
+      "options": [
+        "Its empty tubules look black in transmitted light, sealed on the pulp side by reparative dentin",
+        "Its tubules are filled with mineral, giving a glassy, transparent look",
+        "It is most common in the apical third of the root as an age change",
+        "It only appears when ground sections are allowed to dry"
+      ],
+      "answer": 0,
+      "why": "Lecture 3: in a dead tract the processes degenerate (attrition, erosion, caries, cavity prep), the empty tubules look black in transmitted light, and reparative dentin seals them on the pulp side. Glassy, transparent and apical third describe sclerotic dentin; dried sections give FALSE dead tracts."
+    }
+  ]
+}
