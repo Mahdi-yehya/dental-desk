@@ -235,3 +235,36 @@ grant execute on function public.quiz_submit(uuid, jsonb) to authenticated;
 grant execute on function public.quiz_result(uuid) to authenticated;
 grant execute on function public.quiz_leaderboard(uuid) to authenticated;
 revoke all on function private.student_name(uuid) from public, anon, authenticated;
+
+-- Who a quiz is for (the same rule as for_me), for the one-off "a challenge is open" email.
+-- Only the server (service role) can call it.
+alter table public.quizzes add column if not exists course_name text;
+create or replace function public.quiz_audience(p_quiz uuid)
+returns table (user_id uuid, played boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with q as (select * from public.quizzes where id = p_quiz),
+  courses as (
+    select d.user_id, upper(nullif(trim(c ->> 'code'), '')) as code, lower(trim(coalesce(c ->> 'name', ''))) as name
+    from public.user_data d,
+      jsonb_array_elements(case when jsonb_typeof(d.value) = 'array' then d.value else '[]'::jsonb end) s,
+      jsonb_array_elements(coalesce(s -> 'courses', '[]'::jsonb)) c
+    where d.key = 'semesters'
+  )
+  select u.id, exists (select 1 from public.quiz_attempts a where a.quiz_id = q.id and a.user_id = u.id and a.finished_at is not null)
+  from auth.users u, q
+  where u.email_confirmed_at is not null and (
+    exists (select 1 from courses c where c.user_id = u.id and c.code = upper(q.course_code))
+    or (q.course_name is not null and exists (
+      select 1 from courses c where c.user_id = u.id and c.code is null and c.name <> ''
+        and c.name like lower(regexp_replace(trim(q.course_name), '\s+[IVX]+$', '')) || '%'))
+    or (not exists (select 1 from courses c where c.user_id = u.id)
+        and q.year = (select case when (p.value ->> 'year') ~ '^[0-9]+$' then (p.value ->> 'year')::int end
+                      from public.user_data p where p.user_id = u.id and p.key = 'profile'))
+  )
+$$;
+revoke all on function public.quiz_audience(uuid) from public, anon, authenticated;
+grant execute on function public.quiz_audience(uuid) to service_role;

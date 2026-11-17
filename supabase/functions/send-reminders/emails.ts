@@ -13,7 +13,7 @@ import { daysBetween, prefsFrom } from './reminders.ts'
 export const APP_URL = 'https://thedentaldesk.app'
 const WEEKLY_HOUR = 19
 
-export type EmailKind = 'exam' | 'mark' | 'nudge' | 'week'
+export type EmailKind = 'exam' | 'mark' | 'nudge' | 'week' | 'quiz'
 
 export interface Email {
   /** unique per student, so each email is only ever sent once */
@@ -46,7 +46,7 @@ interface Exam {
 }
 
 /** Sends go out in this order when the day's limit is close: the most useful first. */
-export const PRIORITY: Record<EmailKind, number> = { exam: 0, mark: 1, week: 2, nudge: 3 }
+export const PRIORITY: Record<EmailKind, number> = { quiz: 0, exam: 0, mark: 1, week: 2, nudge: 3 }
 
 const isDeleted = (v: unknown) => typeof v === 'object' && v !== null && (v as { $deleted?: boolean }).$deleted === true
 const list = <T>(v: unknown): T[] => (Array.isArray(v) && !isDeleted(v) ? (v as T[]) : [])
@@ -140,6 +140,28 @@ export function emailsFor(s: StudentNow): Email[] {
   }
 
   return out
+}
+
+/** The one-off "a challenge is open" email, sent by the admin to the students the quiz is for. */
+export function quizEmail(
+  quiz: { id: string; title: string; questions: number; time_limit_seconds: number; closes_at: string | null },
+  name?: string,
+): Email {
+  const hi = firstName(name)
+  // "Wednesday at 08:00", Beirut time
+  const at = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'Asia/Beirut' }).format(new Date(quiz.closes_at!))
+  const closes = quiz.closes_at ? `${at({ weekday: 'long' })} at ${at({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}` : undefined
+  return {
+    key: `email:quiz:${quiz.id}`,
+    kind: 'quiz',
+    subject: `Test yourself: ${quiz.title}`,
+    heading: hi ? `Ready, ${hi}?` : 'Ready for the exam?',
+    lines: [
+      `${quiz.questions} hard questions on ${quiz.title}. ${Math.round(quiz.time_limit_seconds / 60)} minutes, one try, and a leaderboard for your class.`,
+      closes ? `It closes ${closes}, before the exam.` : 'See where you rank before the exam.',
+    ],
+    cta: { label: 'Take the challenge', path: `/quiz/${quiz.id}` },
+  }
 }
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

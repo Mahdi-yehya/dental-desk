@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest'
+import { quizEmail, renderEmail } from '../../supabase/functions/send-reminders/emails'
+
+describe('quiz email', () => {
+  it('says what, how long, and when it closes (Beirut time)', () => {
+    const e = quizEmail({ id: 'q1', title: 'Oral Biology I · Dentin', questions: 15, time_limit_seconds: 480, closes_at: '2026-11-18T06:00:00Z' }, 'Nour Saheli')
+    expect(e.subject).toBe('Test yourself: Oral Biology I · Dentin')
+    expect(e.heading).toBe('Ready, Nour?')
+    expect(e.lines.join(' ')).toContain('15 hard questions')
+    expect(e.lines.join(' ')).toContain('8 minutes')
+    expect(e.lines.join(' ')).toContain('Wednesday at 08:00')
+    expect(e.cta.path).toBe('/quiz/q1')
+    expect(renderEmail(e, 'https://x').html).toContain('/quiz/q1')
+  })
+})

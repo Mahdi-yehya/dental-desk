@@ -7,7 +7,7 @@
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { localNow, prefsFrom, remindersFor, replyAlert } from './reminders.ts'
-import { APP_URL, emailsFor, PRIORITY, renderEmail, type Email } from './emails.ts'
+import { APP_URL, emailsFor, PRIORITY, quizEmail, renderEmail, type Email } from './emails.ts'
 
 const FUNCTION_URL = `${Deno.env.get('SUPABASE_URL')}/functions/v1/send-reminders`
 /** Resend's free plan sends 100 a day, and sign-up codes use the same account: keep room for them. */
@@ -230,7 +230,7 @@ async function runPush(force?: boolean) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const secrets = await keys()
-  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean }
 
   // "Stop these emails": from the link in an email (via the app's /unsubscribe page) or the mail app's one-tap Unsubscribe
   const query = new URL(req.url).searchParams
@@ -312,6 +312,45 @@ Deno.serve(async (req) => {
       }
     }
     return json({ results })
+  }
+
+  // the admin's one-off "a challenge is open" email: without send, only to the admins as a test;
+  // with send, once to each student the quiz is for who hasn't played and hasn't turned emails off
+  if (body.action === 'quiz-email' && body.quiz_id) {
+    const apiKey = Deno.env.get('RESEND_API_KEY')
+    if (!apiKey) return json({ error: 'no RESEND_API_KEY secret' }, 400)
+    const { data: q } = await admin.from('quizzes').select('id, title, questions, time_limit_seconds, closes_at').eq('id', body.quiz_id).maybeSingle()
+    if (!q) return json({ error: 'No such quiz' }, 404)
+    const quiz = { ...q, questions: (q.questions as unknown[]).length }
+    const all = await students()
+    let targets: Student[]
+    if (body.send) {
+      const { data: audience, error } = await admin.rpc('quiz_audience', { p_quiz: quiz.id })
+      if (error) return json({ error: error.message }, 500)
+      const want = new Set(((audience ?? []) as { user_id: string; played: boolean }[]).filter((a) => !a.played).map((a) => a.user_id))
+      targets = all.filter((s) => want.has(s.id) && prefsFrom(s.data.reminders).email !== false)
+    } else {
+      const { data: admins } = await admin.from('admins').select('user_id')
+      const ids = new Set((admins ?? []).map((a) => a.user_id))
+      targets = all.filter((s) => ids.has(s.id))
+    }
+    let sent = 0
+    let skipped = 0
+    for (const s of targets) {
+      const e = quizEmail(quiz, s.name)
+      if (body.send) {
+        const { error } = await admin.from('notification_log').insert({ user_id: s.id, key: e.key })
+        if (error) {
+          skipped++
+          continue
+        }
+      }
+      const ok = await sendEmail(apiKey, secrets.unsubscribe_secret, s, body.send ? e : { ...e, subject: `[Test] ${e.subject}` })
+      if (ok) sent++
+      else if (body.send) await admin.from('notification_log').delete().eq('user_id', s.id).eq('key', e.key)
+      await new Promise((r) => setTimeout(r, 600))
+    }
+    return json({ to: targets.length, sent, alreadySent: skipped, test: !body.send })
   }
 
   // a new Chat reply: alert the asker and everyone else who replied, except the person who just wrote
