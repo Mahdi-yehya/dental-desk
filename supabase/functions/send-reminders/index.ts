@@ -7,7 +7,7 @@
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { localNow, prefsFrom, remindersFor, replyAlert } from './reminders.ts'
-import { APP_URL, emailsFor, PRIORITY, quizEmail, renderEmail, type Email } from './emails.ts'
+import { APP_URL, emailsFor, PRIORITY, quizEmail, quizLastCall, renderEmail, renderPlain, type Email } from './emails.ts'
 
 const FUNCTION_URL = `${Deno.env.get('SUPABASE_URL')}/functions/v1/send-reminders`
 /** Resend's free plan sends 100 a day, and sign-up codes use the same account: keep room for them. */
@@ -123,14 +123,14 @@ const due = (s: Student, now = new Date()) => {
   return emailsFor({ name: s.name, exams: s.data.exams, reminders: s.data.reminders, semesters: s.data.semesters, today: date, hour, lastActive: s.lastActive, joined: s.joined })
 }
 
-async function sendEmail(apiKey: string, unsubscribeSecret: string, s: Student, e: Email) {
+async function sendEmail(apiKey: string, unsubscribeSecret: string, s: Student, e: Email, plain = false) {
   const t = await unsubscribeToken(unsubscribeSecret, s.id)
-  const { html, text } = renderEmail(e, `${APP_URL}/unsubscribe?u=${s.id}&t=${t}`)
+  const { html, text } = (plain ? renderPlain : renderEmail)(e, `${APP_URL}/unsubscribe?u=${s.id}&t=${t}`)
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: FROM,
+      from: plain ? 'Mahdi from Dental Desk <reminders@thedentaldesk.app>' : FROM,
       to: [s.email],
       subject: e.subject,
       html,
@@ -230,7 +230,7 @@ async function runPush(force?: boolean) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const secrets = await keys()
-  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean; user_id?: string }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean; user_id?: string; variant?: string }
 
   // "Stop these emails": from the link in an email (via the app's /unsubscribe page) or the mail app's one-tap Unsubscribe
   const query = new URL(req.url).searchParams
@@ -336,8 +336,10 @@ Deno.serve(async (req) => {
     }
     let sent = 0
     let skipped = 0
+    // variant "last": the evening plain-text note from Mahdi (its own key, so it can follow the first email)
+    const last = body.variant === 'last'
     for (const s of targets) {
-      const e = quizEmail(quiz, s.name)
+      const e = last ? quizLastCall(quiz, s.name) : quizEmail(quiz, s.name)
       if (body.send) {
         const { error } = await admin.from('notification_log').insert({ user_id: s.id, key: e.key })
         if (error) {
@@ -345,7 +347,7 @@ Deno.serve(async (req) => {
           continue
         }
       }
-      const ok = await sendEmail(apiKey, secrets.unsubscribe_secret, s, body.send ? e : { ...e, subject: `[Test] ${e.subject}` })
+      const ok = await sendEmail(apiKey, secrets.unsubscribe_secret, s, body.send ? e : { ...e, subject: `[Test] ${e.subject}` }, last)
       if (ok) sent++
       else if (body.send) await admin.from('notification_log').delete().eq('user_id', s.id).eq('key', e.key)
       await new Promise((r) => setTimeout(r, 600))

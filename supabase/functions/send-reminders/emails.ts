@@ -164,6 +164,42 @@ export function quizEmail(
   }
 }
 
+/**
+ * The evening "last call" for a quiz: a short personal note from Mahdi in plain text, no design,
+ * so mail apps treat it like a message from a person rather than a newsletter.
+ */
+export function quizLastCall(quiz: { id: string; title: string; questions: number; time_limit_seconds: number; closes_at: string | null }, name?: string): Email {
+  const hi = firstName(name)
+  const at = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'Asia/Beirut' }).format(new Date(quiz.closes_at!))
+  const closes = quiz.closes_at ? at({ hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).replace(':00', '') : undefined
+  const topic = quiz.title.split('·').pop()!.trim()
+  return {
+    key: `email:quiz-last:${quiz.id}`,
+    kind: 'quiz',
+    subject: `Before tomorrow’s exam`,
+    heading: hi ? `Hi ${hi},` : 'Hi,',
+    lines: [
+      `The ${topic} challenge on Dental Desk closes${closes ? ` at ${closes}` : ''}, before your exam. It’s ${quiz.questions} questions from the ${topic} lectures, takes ${Math.round(quiz.time_limit_seconds / 60)} minutes, and shows you straight away which topics you still need to revise.`,
+      'Worth one try tonight:',
+    ],
+    cta: { label: 'Good luck tomorrow,\nMahdi', path: `/quiz/${quiz.id}` },
+  }
+}
+
+/** The plain version: just the words and the link, like an email typed by hand. */
+export function renderPlain(e: Email, unsubscribeUrl: string) {
+  const url = `${APP_URL}${e.cta.path}`
+  const sign = e.cta.label.split('\n')
+  const text = `${e.heading}\n\n${e.lines.join('\n\n')}\n${url}\n\n${sign.join('\n')}\n\n--\nDon’t want these emails? ${unsubscribeUrl}`
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#222">
+<p>${esc(e.heading)}</p>
+${e.lines.map((l) => `<p>${esc(l)}${l.endsWith(':') ? `<br><a href="${url}">${url}</a>` : ''}</p>`).join('\n')}
+<p>${sign.map(esc).join('<br>')}</p>
+<p style="font-size:12px;color:#888">Don’t want these emails? <a href="${unsubscribeUrl}" style="color:#888">Stop them</a></p>
+</div>`
+  return { html, text }
+}
+
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** A plain, light email in the app's colours: one heading, a line or two, one button. */

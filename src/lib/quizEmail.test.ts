@@ -13,3 +13,20 @@ describe('quiz email', () => {
     expect(renderEmail(e, 'https://x').html).toContain('/quiz/q1')
   })
 })
+
+describe('quiz last call', () => {
+  it('reads like a short personal note with the link and deadline', async () => {
+    const { quizLastCall, renderPlain } = await import('../../supabase/functions/send-reminders/emails')
+    const e = quizLastCall({ id: 'q1', title: 'Oral Biology I · Dentin', questions: 15, time_limit_seconds: 480, closes_at: '2026-11-18T06:00:00Z' }, 'Nour Saheli')
+    expect(e.key).toBe('email:quiz-last:q1')
+    expect(e.subject).toBe('Before tomorrow’s exam')
+    const { text, html } = renderPlain(e, 'https://x/unsub')
+    expect(text).toContain('Hi Nour,')
+    expect(text).toContain('closes at 8 am')
+    expect(text).toContain('15 questions from the Dentin lectures')
+    expect(text).toContain('https://thedentaldesk.app/quiz/q1')
+    expect(text).toContain('Mahdi')
+    expect(html).not.toContain('<img')
+    console.log('\n' + text)
+  })
+})
