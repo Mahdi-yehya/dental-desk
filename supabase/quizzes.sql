@@ -338,3 +338,35 @@ revoke all on function public.admin_quizzes() from public, anon;
 revoke all on function public.admin_quiz_detail(uuid) from public, anon;
 grant execute on function public.admin_quizzes() to authenticated;
 grant execute on function public.admin_quiz_detail(uuid) to authenticated;
+
+-- When a student hands in a quiz, ask the reminders function to tell the admins on their phones.
+create or replace function private.quiz_played()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.finished_at is null and new.finished_at is not null then
+    begin
+      perform net.http_post(
+        url := 'https://rylqekyltalygkifvzkw.supabase.co/functions/v1/send-reminders',
+        headers := jsonb_build_object(
+          'Content-Type', 'application/json',
+          'x-cron-secret', (select value from private.app_secrets where key = 'cron_secret')
+        ),
+        body := jsonb_build_object('action', 'quiz-played', 'quiz_id', new.quiz_id, 'user_id', new.user_id),
+        timeout_milliseconds := 10000
+      );
+    exception when others then
+      null; -- an alert is a nice-to-have: never block handing in
+    end;
+  end if;
+  return null;
+end;
+$$;
+revoke all on function private.quiz_played() from public, anon, authenticated;
+
+drop trigger if exists quiz_played on public.quiz_attempts;
+create trigger quiz_played after update of finished_at on public.quiz_attempts
+  for each row execute function private.quiz_played();

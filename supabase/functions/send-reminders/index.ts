@@ -230,7 +230,7 @@ async function runPush(force?: boolean) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const secrets = await keys()
-  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean; user_id?: string }
 
   // "Stop these emails": from the link in an email (via the app's /unsubscribe page) or the mail app's one-tap Unsubscribe
   const query = new URL(req.url).searchParams
@@ -351,6 +351,32 @@ Deno.serve(async (req) => {
       await new Promise((r) => setTimeout(r, 600))
     }
     return json({ to: targets.length, sent, alreadySent: skipped, test: !body.send })
+  }
+
+  // someone handed in a quiz (from the database): tell the admins on their phones, with the score and rank
+  if (body.action === 'quiz-played' && body.quiz_id && body.user_id) {
+    const [{ data: q }, { data: a }, { data: prof }, { data: admins }] = await Promise.all([
+      admin.from('quizzes').select('title, questions').eq('id', body.quiz_id).maybeSingle(),
+      admin.from('quiz_attempts').select('score, seconds').eq('quiz_id', body.quiz_id).eq('user_id', body.user_id).maybeSingle(),
+      admin.from('user_data').select('value').eq('user_id', body.user_id).eq('key', 'profile').maybeSingle(),
+      admin.from('admins').select('user_id'),
+    ])
+    if (!q || !a || a.score === null) return json({ sent: 0, reason: 'nothing to tell' })
+    const { data: board } = await admin.from('quiz_attempts').select('score, seconds').eq('quiz_id', body.quiz_id).not('finished_at', 'is', null)
+    const all = (board ?? []) as { score: number; seconds: number }[]
+    const rank = all.filter((o) => o.score > a.score || (o.score === a.score && o.seconds < a.seconds)).length + 1
+    const name = ((prof?.value as { name?: string } | null)?.name ?? '').trim() || 'A student'
+    const s = Math.round(Number(a.seconds))
+    const alert = {
+      title: `${name} played the quiz`,
+      body: `${q.title}: ${a.score}/${(q.questions as unknown[]).length} in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · #${rank} of ${all.length}`,
+      url: '/admin?tab=quizzes',
+      tag: `quiz-played:${body.quiz_id}:${body.user_id}`,
+    }
+    const ids = (admins ?? []).map((x) => x.user_id)
+    const { data: devices } = await admin.from('push_subscriptions').select('*').in('user_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000'])
+    const results = await Promise.all(((devices ?? []) as Device[]).map((d) => send(d, alert)))
+    return json({ sent: results.filter((r) => r === 'sent').length, devices: results.length })
   }
 
   // a new Chat reply: alert the asker and everyone else who replied, except the person who just wrote
