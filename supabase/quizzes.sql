@@ -7,6 +7,7 @@ create table if not exists public.quizzes (
   id uuid primary key default gen_random_uuid(),
   title text not null,                    -- "Oral Biology I · Mid 2"
   course_code text,                       -- ORBL223
+  course_name text,                       -- Oral Biology I (matches courses typed in by hand, without a code)
   year int,                               -- the year it's meant for (shown as a label)
   -- [{ "q": "...", "options": ["...", "...", "...", "..."], "answer": 2, "why": "..." }]
   questions jsonb not null check (jsonb_typeof(questions) = 'array'),
@@ -47,30 +48,59 @@ as $$
   select coalesce((select nullif(trim(value ->> 'name'), '') from public.user_data where user_id = p_user and key = 'profile'), 'Student')
 $$;
 
-/** Published quizzes, newest first, with how many have played and where the student stands. */
-create or replace function public.quiz_list()
+/**
+ * Published quizzes, newest first, with how many have played, where the student stands, and
+ * for_me: whether the card and pop-up show for them (they take the course, matched by code or,
+ * for courses typed in by hand, by name; with no courses set up, they're in the quiz's year).
+ * Anyone can still open any quiz from the Quiz page.
+ */
+drop function if exists public.quiz_list();
+create function public.quiz_list()
 returns table (
   id uuid, title text, course_code text, year int, questions int, time_limit_seconds int,
   opens_at timestamptz, closes_at timestamptz, players bigint,
-  my_status text, my_score int, my_seconds numeric
+  my_status text, my_score int, my_seconds numeric, for_me boolean
 )
 language sql
 stable
 security definer
 set search_path = ''
 as $$
+  with me as (select (select auth.uid()) as id),
+  mine as (
+    select upper(nullif(trim(c ->> 'code'), '')) as code, lower(trim(coalesce(c ->> 'name', ''))) as name
+    from public.user_data d, me,
+      jsonb_array_elements(case when jsonb_typeof(d.value) = 'array' then d.value else '[]'::jsonb end) s,
+      jsonb_array_elements(coalesce(s -> 'courses', '[]'::jsonb)) c
+    where d.user_id = me.id and d.key = 'semesters'
+  ),
+  my_year as (
+    select case when (value ->> 'year') ~ '^[0-9]+$' then (value ->> 'year')::int end as year
+    from public.user_data, me where user_id = me.id and key = 'profile'
+  )
   select q.id, q.title, q.course_code, q.year, jsonb_array_length(q.questions), q.time_limit_seconds,
     q.opens_at, q.closes_at,
     (select count(*) from public.quiz_attempts a where a.quiz_id = q.id and a.finished_at is not null),
     case
-      when me.finished_at is not null then 'done'
-      when me.started_at is not null and now() > me.started_at + make_interval(secs => q.time_limit_seconds) + private.quiz_grace() then 'expired'
-      when me.started_at is not null then 'started'
+      when a.finished_at is not null then 'done'
+      when a.started_at is not null and now() > a.started_at + make_interval(secs => q.time_limit_seconds) + private.quiz_grace() then 'expired'
+      when a.started_at is not null then 'started'
       else 'new'
     end,
-    me.score, me.seconds
+    a.score, a.seconds,
+    coalesce(case
+      when q.course_code is null and q.course_name is null and q.year is null then true
+      when exists (select 1 from mine where mine.code = upper(q.course_code)) then true
+      when q.course_name is not null and exists (
+        select 1 from mine
+        where mine.code is null and mine.name <> ''
+          and mine.name like lower(regexp_replace(trim(q.course_name), '\s+[IVX]+$', '')) || '%'
+      ) then true
+      when not exists (select 1 from mine) then q.year = (select year from my_year)
+      else false
+    end, false)
   from public.quizzes q
-  left join public.quiz_attempts me on me.quiz_id = q.id and me.user_id = (select auth.uid())
+  left join public.quiz_attempts a on a.quiz_id = q.id and a.user_id = (select auth.uid())
   where q.published and q.opens_at <= now()
   order by q.opens_at desc
 $$;

@@ -5,14 +5,14 @@ import { ArrowRight, Crown, Hourglass, Trophy, Users } from 'lucide-react'
 import { quizText as t } from '../../data/quiz'
 import { clock, leaderboard, listQuizzes, type LeaderRow, type QuizSummary } from './api'
 
-/** The newest open challenge this student hasn't taken, with who's leading. Undefined when there's none. */
+/** The newest open challenge for this student's courses that they haven't taken, with who's leading. */
 function useOpenQuiz() {
   const [state, setState] = useState<{ quiz: QuizSummary; leader?: LeaderRow }>()
   useEffect(() => {
     let live = true
     listQuizzes()
       .then(async (l) => {
-        const quiz = l.find((q) => (q.my_status === 'new' || q.my_status === 'started') && (!q.closes_at || Date.parse(q.closes_at) > Date.now()))
+        const quiz = l.find((q) => q.for_me && (q.my_status === 'new' || q.my_status === 'started') && (!q.closes_at || Date.parse(q.closes_at) > Date.now()))
         if (!quiz || !live) return
         setState({ quiz })
         const top = (await leaderboard(quiz.id).catch(() => []))[0]

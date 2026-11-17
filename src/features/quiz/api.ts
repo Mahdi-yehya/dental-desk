@@ -29,6 +29,8 @@ export interface QuizSummary {
   my_status: QuizStatus
   my_score: number | null
   my_seconds: number | null
+  /** the student takes this course (or, with no courses set up, is in its year): show the card and pop-up */
+  for_me: boolean
 }
 
 export interface QuizRun {

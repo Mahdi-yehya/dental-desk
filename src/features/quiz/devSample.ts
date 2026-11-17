@@ -11,7 +11,7 @@ const questions = [
 ]
 const quiz: QuizSummary = {
   id: 'sample', title: 'Sample · Oral Biology', course_code: 'ORBL223', year: 2, questions: questions.length, time_limit_seconds: 300,
-  opens_at: new Date().toISOString(), closes_at: null, players: 2, my_status: 'new', my_score: null, my_seconds: null,
+  opens_at: new Date().toISOString(), closes_at: null, players: 2, my_status: 'new', my_score: null, my_seconds: null, for_me: true,
 }
 let started = 0
 let result: QuizResult | undefined
