@@ -39,12 +39,18 @@ export function DailyCard() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease }}
-      className="rounded-3xl border border-line bg-surface p-5 shadow-soft sm:p-6 lg:col-span-12"
+      className="relative overflow-hidden rounded-3xl border border-line bg-surface p-5 shadow-soft sm:p-6 lg:col-span-12"
     >
+      <span className="absolute inset-x-0 top-0 h-1.5 bg-gold-500" aria-hidden="true" />
       <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-xs font-bold tracking-[0.14em] text-muted uppercase">
-          {t.eyebrow}
-          {daily.topic ? ` · ${daily.topic}` : ''}
+        <p className="flex min-w-0 items-center gap-2.5 text-xs font-bold tracking-[0.14em] text-muted uppercase">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-on-gold">
+            <Flame size={16} />
+          </span>
+          <span className="truncate">
+            {t.eyebrow}
+            {daily.topic ? ` · ${daily.topic}` : ''}
+          </span>
         </p>
         <motion.span
           key={daily.streak}
