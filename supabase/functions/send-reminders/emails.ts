@@ -205,6 +205,36 @@ export function inviteEmail(userId: string, campaign: string, name?: string): Em
   }
 }
 
+/** "New: a question every day": a short note from Mahdi with today's question as a teaser and one button to it. */
+export function dailyLaunchEmail(question: string, campaign: string, name?: string): Email {
+  const hi = firstName(name)
+  return {
+    key: `email:${campaign}`,
+    kind: 'week',
+    subject: 'Can you get this one right?',
+    heading: hi ? `Hi ${hi},` : 'Hi,',
+    lines: [
+      'New on Dental Desk: one hard dentistry question every day. Answer it daily to keep your streak and climb the board.',
+      `Today’s question: ${question}`,
+    ],
+    cta: { label: 'Answer today’s question', path: '/today' },
+  }
+}
+
+/** A personal note with one good-looking button instead of a bare link, signed by Mahdi. */
+export function renderNote(e: Email, unsubscribeUrl: string) {
+  const url = `${APP_URL}${e.cta.path}`
+  const text = `${e.heading}\n\n${e.lines.join('\n\n')}\n\n${e.cta.label}: ${url}\n\nMahdi\n\n--\nDon’t want these emails? ${unsubscribeUrl}`
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#222;max-width:520px">
+<p>${esc(e.heading)}</p>
+${e.lines.map((l) => `<p>${esc(l)}</p>`).join('\n')}
+<p style="margin:24px 0"><a href="${url}" style="display:inline-block;background:#2b2723;color:#f7f3ec;text-decoration:none;font-weight:600;font-size:15px;padding:14px 24px;border-radius:14px">${esc(e.cta.label)} &rarr;</a></p>
+<p>Mahdi</p>
+<p style="font-size:12px;color:#888;margin-top:28px">Don’t want these emails? <a href="${unsubscribeUrl}" style="color:#888">Stop them</a></p>
+</div>`
+  return { html, text }
+}
+
 /** The plain version: just the words and the link, like an email typed by hand. */
 export function renderPlain(e: Email, unsubscribeUrl: string) {
   const url = `${APP_URL}${e.cta.path}`

@@ -7,7 +7,7 @@
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { localNow, prefsFrom, remindersFor, replyAlert } from './reminders.ts'
-import { APP_URL, emailsFor, inviteEmail, PRIORITY, quizEmail, quizLastCall, renderEmail, renderPlain, type Email } from './emails.ts'
+import { APP_URL, dailyLaunchEmail, emailsFor, inviteEmail, PRIORITY, quizEmail, quizLastCall, renderEmail, renderNote, renderPlain, type Email } from './emails.ts'
 
 const FUNCTION_URL = `${Deno.env.get('SUPABASE_URL')}/functions/v1/send-reminders`
 /** Resend's free plan sends 100 a day, and sign-up codes use the same account: keep room for them. */
@@ -123,20 +123,25 @@ const due = (s: Student, now = new Date()) => {
   return emailsFor({ name: s.name, exams: s.data.exams, reminders: s.data.reminders, semesters: s.data.semesters, today: date, hour, lastActive: s.lastActive, joined: s.joined })
 }
 
-async function sendEmail(apiKey: string, unsubscribeSecret: string, s: Student, e: Email, plain = false) {
+/** card: the designed reminder; plain: a note typed by hand; note: a note with one button (no bulk-mail header, so it reads like a person's email) */
+type EmailStyle = 'card' | 'plain' | 'note'
+
+async function sendEmail(apiKey: string, unsubscribeSecret: string, s: Student, e: Email, style: EmailStyle | boolean = 'card') {
+  const how: EmailStyle = style === true ? 'plain' : style === false ? 'card' : style
   const t = await unsubscribeToken(unsubscribeSecret, s.id)
-  const { html, text } = (plain ? renderPlain : renderEmail)(e, `${APP_URL}/unsubscribe?u=${s.id}&t=${t}`)
+  const render = how === 'note' ? renderNote : how === 'plain' ? renderPlain : renderEmail
+  const { html, text } = render(e, `${APP_URL}/unsubscribe?u=${s.id}&t=${t}`)
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: plain ? 'Mahdi from Dental Desk <reminders@thedentaldesk.app>' : FROM,
+      from: how === 'card' ? FROM : 'Mahdi from Dental Desk <reminders@thedentaldesk.app>',
       to: [s.email],
       subject: e.subject,
       html,
       text,
-      // one tap "Unsubscribe" in Gmail and Apple Mail
-      headers: { 'List-Unsubscribe': `<${FUNCTION_URL}?unsubscribe=1&u=${s.id}&t=${t}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+      // one tap "Unsubscribe" in Gmail and Apple Mail; left off personal notes, which have the link in the text
+      ...(how === 'note' ? {} : { headers: { 'List-Unsubscribe': `<${FUNCTION_URL}?unsubscribe=1&u=${s.id}&t=${t}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }),
     }),
   })
   if (!r.ok) console.error('email failed', r.status, (await r.text()).slice(0, 300))
@@ -376,6 +381,37 @@ Deno.serve(async (req) => {
         }
       }
       const ok = await sendEmail(apiKey, secrets.unsubscribe_secret, s, body.send ? e : { ...e, subject: `[Test] ${e.subject}` }, true)
+      if (ok) sent++
+      else if (body.send) await admin.from('notification_log').delete().eq('user_id', s.id).eq('key', e.key)
+      await new Promise((r) => setTimeout(r, 600))
+    }
+    return json({ to: targets.length, sent, alreadySent: skipped, test: !body.send })
+  }
+
+  // "New: a question every day": a note from Mahdi with today's question and one button to it.
+  // Without send, only to the admins as a test; with send, once per campaign to every student with emails on.
+  if (body.action === 'daily-email' && body.campaign && /^[a-z0-9-]{1,40}$/.test(body.campaign)) {
+    const apiKey = Deno.env.get('RESEND_API_KEY')
+    if (!apiKey) return json({ error: 'no RESEND_API_KEY secret' }, 400)
+    const today = localNow('Asia/Beirut').date
+    const { data: q } = await admin.from('daily_questions').select('q').eq('day', today).maybeSingle()
+    if (!q) return json({ error: 'No question today' }, 404)
+    const all = await students()
+    const { data: admins } = await admin.from('admins').select('user_id')
+    const adminIds = new Set((admins ?? []).map((a) => a.user_id))
+    const targets = body.send ? all.filter((s) => prefsFrom(s.data.reminders).email !== false) : all.filter((s) => adminIds.has(s.id))
+    let sent = 0
+    let skipped = 0
+    for (const s of targets) {
+      const e = dailyLaunchEmail(q.q, body.campaign, s.name)
+      if (body.send) {
+        const { error } = await admin.from('notification_log').insert({ user_id: s.id, key: e.key })
+        if (error) {
+          skipped++
+          continue
+        }
+      }
+      const ok = await sendEmail(apiKey, secrets.unsubscribe_secret, s, body.send ? e : { ...e, subject: `[Test] ${e.subject}` }, 'note')
       if (ok) sent++
       else if (body.send) await admin.from('notification_log').delete().eq('user_id', s.id).eq('key', e.key)
       await new Promise((r) => setTimeout(r, 600))

@@ -42,3 +42,15 @@ describe('invite email', () => {
     expect(text).toContain('Mahdi')
   })
 })
+
+describe('daily launch email', () => {
+  it('teases today’s question and has one styled button to the app', async () => {
+    const { dailyLaunchEmail, renderNote } = await import('../../supabase/functions/send-reminders/emails')
+    const e = dailyLaunchEmail('Which muscle protrudes the mandible?', 'daily-launch', 'Nour Saheli')
+    const { html, text } = renderNote(e, 'https://x/unsub')
+    expect(text).toContain('Hi Nour,')
+    expect(text).toContain('Today’s question: Which muscle protrudes the mandible?')
+    expect(html).toContain('href="https://thedentaldesk.app/today" style="display:inline-block;background:#2b2723')
+    expect(html).toContain('Mahdi')
+  })
+})
