@@ -8,6 +8,7 @@ import { adminText } from '../../data/admin'
 import { timeAgo } from '../chat/logic'
 import { clock } from '../quiz/api'
 import { adminQuizDetail, adminQuizzes, type AdminQuiz, type AdminQuizDetail } from './api'
+import { DailyAdmin } from './DailyAdmin'
 
 const t = adminText.quizzes
 
@@ -29,13 +30,13 @@ export function QuizzesTab() {
   }
   useEffect(load, [])
 
-  if (failed) return <p className="text-sm text-muted">Couldn’t load quizzes. Try again.</p>
-  if (!list) return <div className="h-40 animate-pulse rounded-3xl bg-brand-50" />
-  if (!list.length) return <EmptyState icon={<Trophy size={22} />} title={adminText.tabs.quizzes} hint={t.empty} />
-
   return (
     <div className="space-y-4">
-      {list.map((q) => (
+      <DailyAdmin />
+      {failed && <p className="text-sm text-muted">Couldn’t load quizzes. Try again.</p>}
+      {!failed && !list && <div className="h-40 animate-pulse rounded-3xl bg-brand-50" />}
+      {list && !list.length && <EmptyState icon={<Trophy size={22} />} title={adminText.tabs.quizzes} hint={t.empty} />}
+      {list?.map((q) => (
         <QuizBlock key={q.id} quiz={q} open={open === q.id} onToggle={() => setOpen(open === q.id ? undefined : q.id)} onRefresh={load} />
       ))}
     </div>

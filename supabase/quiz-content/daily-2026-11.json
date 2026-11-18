@@ -1,0 +1,184 @@
+[
+  {
+    "day": "2026-11-18",
+    "topic": "Local anesthesia",
+    "q": "An inferior alveolar nerve block alone will NOT anesthetize:",
+    "options": [
+      "The mandibular teeth on that side",
+      "The lower lip and chin on that side",
+      "The buccal gingiva of the mandibular molars",
+      "The labial gingiva of the mandibular incisors"
+    ],
+    "answer": 2,
+    "why": "The buccal gingiva of the mandibular molars is supplied by the long buccal nerve, so it needs its own injection. The lower lip, chin and anterior labial gingiva are covered through the mental branch of the inferior alveolar nerve."
+  },
+  {
+    "day": "2026-11-19",
+    "topic": "Oral physiology",
+    "q": "At rest (unstimulated), most of the saliva in the mouth comes from the:",
+    "options": [
+      "Submandibular glands",
+      "Parotid glands",
+      "Sublingual glands",
+      "Minor salivary glands"
+    ],
+    "answer": 0,
+    "why": "Unstimulated, the submandibular glands make about two-thirds of the saliva. When stimulated (chewing, taste), the parotid's share rises sharply."
+  },
+  {
+    "day": "2026-11-20",
+    "topic": "Dental anatomy",
+    "q": "The cusp of Carabelli is found on which cusp of the maxillary first molar?",
+    "options": [
+      "Mesiobuccal",
+      "Distobuccal",
+      "Mesiolingual",
+      "Distolingual"
+    ],
+    "answer": 2,
+    "why": "The cusp (or tubercle) of Carabelli sits on the lingual surface of the mesiolingual cusp of maxillary first molars, permanent and primary."
+  },
+  {
+    "day": "2026-11-21",
+    "topic": "Cariology",
+    "q": "Lactobacilli are mainly associated with:",
+    "options": [
+      "Starting caries on smooth enamel surfaces",
+      "Root surface caries only",
+      "Periodontal pocket formation",
+      "The progression of caries into dentin"
+    ],
+    "answer": 3,
+    "why": "Mutans streptococci are linked to starting enamel caries; lactobacilli thrive in the acidic, established lesion and are linked to its progression into dentin."
+  },
+  {
+    "day": "2026-11-22",
+    "topic": "Periodontics",
+    "q": "The most numerous principal fibers of the periodontal ligament are the:",
+    "options": [
+      "Oblique fibers",
+      "Alveolar crest fibers",
+      "Horizontal fibers",
+      "Apical fibers"
+    ],
+    "answer": 0,
+    "why": "Oblique fibers are the largest group. They run coronally from bone to cementum at an angle and turn vertical chewing forces into tension on the alveolar bone."
+  },
+  {
+    "day": "2026-11-23",
+    "topic": "Oral histology",
+    "q": "Which type of cementum mainly covers the apical third of the root?",
+    "options": [
+      "Acellular afibrillar cementum",
+      "Acellular extrinsic fiber cementum",
+      "Cellular cementum",
+      "Cementoid only, never mineralized"
+    ],
+    "answer": 2,
+    "why": "Acellular (primary) cementum covers the cervical and middle root and anchors the PDL fibers; cellular cementum, with cementocytes, is mainly in the apical third and the furcations."
+  },
+  {
+    "day": "2026-11-24",
+    "topic": "Dental materials",
+    "q": "High-copper amalgam alloys perform better mainly because they reduce or eliminate the:",
+    "options": [
+      "Gamma phase (Ag₃Sn)",
+      "Gamma-1 phase (Ag₂Hg₃)",
+      "Eta phase (Cu₆Sn₅)",
+      "Gamma-2 phase (Sn₇₋₈Hg)"
+    ],
+    "answer": 3,
+    "why": "Gamma-2 is the weakest, most corrosion-prone phase of amalgam. In high-copper alloys, copper takes up the tin to form the eta phase (Cu₆Sn₅) instead, so little or no gamma-2 forms."
+  },
+  {
+    "day": "2026-11-25",
+    "topic": "Oral histology",
+    "q": "In the coronal pulp, the zone directly beneath the odontoblast layer is the:",
+    "options": [
+      "Cell-rich zone",
+      "Cell-free zone of Weil",
+      "Pulp core",
+      "Predentin"
+    ],
+    "answer": 1,
+    "why": "From outside in: odontoblast layer, cell-free zone of Weil (with the capillary and nerve plexus of Raschkow), cell-rich zone, then the pulp core."
+  },
+  {
+    "day": "2026-11-26",
+    "topic": "Tooth notation",
+    "q": "In the FDI (two-digit) system, tooth 36 is the:",
+    "options": [
+      "Mandibular left first molar",
+      "Maxillary left first molar",
+      "Mandibular right first molar",
+      "Mandibular left second premolar"
+    ],
+    "answer": 0,
+    "why": "First digit 3 = permanent mandibular left quadrant; second digit 6 = first molar (counting from the central incisor). Tooth 46 would be the mandibular right first molar."
+  },
+  {
+    "day": "2026-11-27",
+    "topic": "Head and neck anatomy",
+    "q": "Which muscle of mastication protrudes the mandible and helps open the mouth?",
+    "options": [
+      "Masseter",
+      "Temporalis",
+      "Medial pterygoid",
+      "Lateral pterygoid"
+    ],
+    "answer": 3,
+    "why": "The lateral pterygoid pulls the condyle and disc forward, protruding the mandible and starting mouth opening. The other three mainly close (elevate) the jaw."
+  },
+  {
+    "day": "2026-11-28",
+    "topic": "Dental anatomy",
+    "q": "Which permanent tooth usually has the longest root?",
+    "options": [
+      "Maxillary central incisor",
+      "Mandibular canine",
+      "Maxillary first premolar",
+      "Maxillary canine"
+    ],
+    "answer": 3,
+    "why": "The maxillary canine has the longest root in the permanent dentition, one reason it is often the last tooth lost and a key abutment."
+  },
+  {
+    "day": "2026-11-29",
+    "topic": "Head and neck anatomy",
+    "q": "The mesiobuccal root of the maxillary first molar may also be supplied by the:",
+    "options": [
+      "Middle superior alveolar nerve",
+      "Anterior superior alveolar nerve",
+      "Greater palatine nerve",
+      "Nasopalatine nerve"
+    ],
+    "answer": 0,
+    "why": "The posterior superior alveolar nerve supplies the maxillary molars, but in many people the mesiobuccal root of the first molar is also supplied by the middle superior alveolar nerve, so a PSA block may not be enough."
+  },
+  {
+    "day": "2026-11-30",
+    "topic": "Cariology",
+    "q": "The critical pH below which enamel starts to demineralize is about:",
+    "options": [
+      "7.0",
+      "6.5",
+      "5.5",
+      "4.0"
+    ],
+    "answer": 2,
+    "why": "Enamel hydroxyapatite starts to dissolve below about pH 5.5. Fluorapatite resists down to about 4.5, one way fluoride protects teeth."
+  },
+  {
+    "day": "2026-12-01",
+    "topic": "Dental anatomy",
+    "q": "Which primary tooth resembles no other tooth, primary or permanent?",
+    "options": [
+      "Maxillary first primary molar",
+      "Mandibular second primary molar",
+      "Maxillary second primary molar",
+      "Mandibular first primary molar"
+    ],
+    "answer": 3,
+    "why": "The mandibular first primary molar has a prominent mesiobuccal cervical ridge and an unusual crown form unlike any other tooth. The mandibular second primary molar resembles the permanent mandibular first molar."
+  }
+]
