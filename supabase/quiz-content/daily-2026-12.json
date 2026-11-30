@@ -1,0 +1,114 @@
+[
+  {
+    "day": "2026-12-02",
+    "topic": "Oral pathology",
+    "q": "The most common benign salivary gland tumor is the:",
+    "options": ["Warthin tumor", "Pleomorphic adenoma", "Mucoepidermoid carcinoma", "Basal cell adenoma"],
+    "answer": 1,
+    "why": "Pleomorphic adenoma is the most common salivary gland tumor overall, usually in the parotid. Warthin tumor is the second most common benign one; mucoepidermoid carcinoma is the most common malignant one."
+  },
+  {
+    "day": "2026-12-03",
+    "topic": "Dental anatomy",
+    "q": "Which permanent tooth most often has two roots, one buccal and one palatal?",
+    "options": ["Mandibular first premolar", "Maxillary second premolar", "Maxillary first premolar", "Mandibular canine"],
+    "answer": 2,
+    "why": "The maxillary first premolar usually has two roots (buccal and palatal). The maxillary second premolar usually has one, and a bifid root on a mandibular canine is rare."
+  },
+  {
+    "day": "2026-12-04",
+    "topic": "Periodontics",
+    "q": "In health, the depth of the gingival sulcus is about:",
+    "options": ["0.5–3 mm", "4–5 mm", "5–7 mm", "7–9 mm"],
+    "answer": 0,
+    "why": "A healthy sulcus probes about 0.5–3 mm. Depths of 4 mm or more usually mean a periodontal pocket (or a gingival pseudopocket)."
+  },
+  {
+    "day": "2026-12-05",
+    "topic": "Oral histology",
+    "q": "Ameloblasts differentiate from the:",
+    "options": ["Dental papilla", "Dental follicle", "Stellate reticulum", "Inner enamel epithelium"],
+    "answer": 3,
+    "why": "Ameloblasts come from the inner enamel epithelium (ectoderm). The dental papilla gives odontoblasts and pulp; the dental follicle gives cementum, PDL and alveolar bone."
+  },
+  {
+    "day": "2026-12-06",
+    "topic": "Local anesthesia",
+    "q": "Which of these local anesthetics is an ester?",
+    "options": ["Lidocaine", "Benzocaine", "Articaine", "Mepivacaine"],
+    "answer": 1,
+    "why": "Benzocaine (used topically) is an ester. Lidocaine, mepivacaine and articaine are amides; articaine has an extra ester group, but it is classed as an amide."
+  },
+  {
+    "day": "2026-12-07",
+    "topic": "Dental materials",
+    "q": "Which luting cement bonds chemically to tooth structure?",
+    "options": ["Zinc phosphate", "Zinc oxide–eugenol", "Calcium hydroxide", "Zinc polycarboxylate"],
+    "answer": 3,
+    "why": "Zinc polycarboxylate (like glass ionomer) bonds chemically to the calcium in enamel and dentin through its carboxyl groups. Zinc phosphate only locks in mechanically."
+  },
+  {
+    "day": "2026-12-08",
+    "topic": "Tooth development",
+    "q": "The permanent maxillary canine usually erupts at about:",
+    "options": ["6–7 years", "8–9 years", "11–12 years", "17–21 years"],
+    "answer": 2,
+    "why": "Maxillary canines erupt at about 11–12 years, after the mandibular canines (about 9–10). Their long path is why they are often impacted."
+  },
+  {
+    "day": "2026-12-09",
+    "topic": "Oral microbiology",
+    "q": "Porphyromonas gingivalis is a:",
+    "options": ["Gram-negative anaerobic rod linked to periodontitis", "Gram-positive coccus that starts enamel caries", "Gram-positive rod linked to root caries", "Facultative streptococcus of healthy plaque"],
+    "answer": 0,
+    "why": "P. gingivalis is a gram-negative, black-pigmented anaerobe and a key periodontal pathogen (part of the red complex with Tannerella forsythia and Treponema denticola)."
+  },
+  {
+    "day": "2026-12-10",
+    "topic": "Oral medicine",
+    "q": "Koplik spots on the buccal mucosa are an early sign of:",
+    "options": ["Mumps", "Chickenpox", "Rubella", "Measles"],
+    "answer": 3,
+    "why": "Koplik spots, small white spots on a red base on the buccal mucosa, appear in measles a day or two before the skin rash."
+  },
+  {
+    "day": "2026-12-11",
+    "topic": "Head and neck anatomy",
+    "q": "The parotid (Stensen’s) duct opens into the mouth opposite the:",
+    "options": ["Mandibular first molar", "Maxillary second molar", "Maxillary first premolar", "Sublingual caruncle"],
+    "answer": 1,
+    "why": "The parotid duct opens on the buccal mucosa at the parotid papilla, opposite the maxillary second molar. The submandibular duct opens at the sublingual caruncle."
+  },
+  {
+    "day": "2026-12-12",
+    "topic": "Endodontics",
+    "q": "In root canal treatment, the working length usually ends:",
+    "options": ["At the radiographic apex", "3–4 mm short of the radiographic apex", "0.5–1 mm short of the radiographic apex", "1 mm beyond the radiographic apex"],
+    "answer": 2,
+    "why": "The apical constriction usually lies about 0.5–1 mm short of the radiographic apex, so the working length is set there to stay inside the canal."
+  },
+  {
+    "day": "2026-12-13",
+    "topic": "Oral histology",
+    "q": "Hypomineralized, grass-like structures that extend from the DEJ a short way into the enamel are:",
+    "options": ["Enamel tufts", "Enamel lamellae", "Enamel spindles", "Striae of Retzius"],
+    "answer": 0,
+    "why": "Enamel tufts start at the DEJ and reach a short way into enamel. Lamellae run from the surface toward (or past) the DEJ; spindles are odontoblast processes trapped in enamel."
+  },
+  {
+    "day": "2026-12-14",
+    "topic": "Oral pathology",
+    "q": "The most common odontogenic cyst of the jaws is the:",
+    "options": ["Dentigerous cyst", "Odontogenic keratocyst", "Lateral periodontal cyst", "Radicular (periapical) cyst"],
+    "answer": 3,
+    "why": "The radicular cyst, from a non-vital tooth, is the most common. The dentigerous cyst, around the crown of an unerupted tooth, is the second most common."
+  },
+  {
+    "day": "2026-12-15",
+    "topic": "Head and neck anatomy",
+    "q": "Retruding the mandible is mainly done by the:",
+    "options": ["Masseter", "Posterior fibers of the temporalis", "Lateral pterygoid", "Medial pterygoid"],
+    "answer": 1,
+    "why": "The near-horizontal posterior fibers of the temporalis pull the mandible back. The lateral pterygoid does the opposite: it protrudes it."
+  }
+]
