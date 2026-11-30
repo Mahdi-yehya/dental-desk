@@ -30,6 +30,9 @@
   --color-gold-600: #c98f22;
   --color-gold-800: #6b4a0e;
   --color-on-gold: #1c1a17;
+  /* spotlight: a card that stays dark in both themes (the question of the day), so gold reads on it */
+  --color-spot: #1f1c19;
+  --color-on-spot: #f7f3ec;
 
   --color-paper: #f7f3ec;
   --color-surface: #fffdf8;
@@ -90,6 +93,8 @@ textarea,
   --color-gold-600: #f0c26a;
   --color-gold-800: #f6dca4;
   --color-on-gold: #1c1a17;
+  --color-spot: #262320;
+  --color-on-spot: #f7f3ec;
   --color-danger-50: #2c1717;
   --color-danger-200: #5c2626;
   --color-danger-600: #e5484d;
