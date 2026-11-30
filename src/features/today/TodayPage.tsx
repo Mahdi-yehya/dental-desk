@@ -28,6 +28,7 @@ import { Modal } from '../../components/ui/Modal'
 import { FirstMarkCard, hasAnyMark } from '../grades/FirstMarkCard'
 import { QuizHero, QuizPopup } from '../quiz/QuizHero'
 import { DailyCard } from '../daily/DailyCard'
+import { NotifyPrompt } from '../../components/layout/NotifyPrompt'
 import { gradesText } from '../../data/grades'
 import { bandForCourse, cgpa, coursePercent, formatGpa, formatPercent, sgpa } from '../../lib/gpa'
 
@@ -85,6 +86,7 @@ export function TodayPage() {
 
       <FeedbackLink />
       <QuizPopup />
+      <NotifyPrompt />
     </>
   )
 }

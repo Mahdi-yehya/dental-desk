@@ -13,6 +13,8 @@ const FUNCTION_URL = `${Deno.env.get('SUPABASE_URL')}/functions/v1/send-reminder
 /** Resend's free plan sends 100 a day, and sign-up codes use the same account: keep room for them. */
 const EMAILS_PER_DAY = 80
 const FROM = 'Dental Desk <reminders@thedentaldesk.app>'
+/** local hour the question of the day is sent as a notification */
+const DAILY_HOUR = 9
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -212,11 +214,27 @@ async function runPush(force?: boolean) {
   const dataByUser = new Map<string, Record<string, unknown>>()
   for (const r of rows ?? []) dataByUser.set(r.user_id, { ...(dataByUser.get(r.user_id) ?? {}), [r.key]: r.value })
 
+  // the question of the day goes out at 9 am to everyone who hasn't answered it yet
+  const today = localNow('Asia/Beirut').date
+  const [{ data: dq }, { data: answeredRows }] = await Promise.all([
+    admin.from('daily_questions').select('q').eq('day', today).maybeSingle(),
+    admin.from('daily_answers').select('user_id').eq('day', today),
+  ])
+  const answered = new Set((answeredRows ?? []).map((a) => a.user_id))
+
   let sent = 0
   let alreadySent = 0
   for (const [userId, userDevices] of byUser) {
     const data = dataByUser.get(userId) ?? {}
     const { date, hour } = localNow(userDevices[0].time_zone)
+    if (dq && hour === DAILY_HOUR && prefsFrom(data.reminders).daily !== false && !answered.has(userId)) {
+      const { error } = await admin.from('notification_log').insert({ user_id: userId, key: `daily:${date}` })
+      if (!error) {
+        const q = dq.q.length > 120 ? `${dq.q.slice(0, 117)}…` : dq.q
+        await Promise.all(userDevices.map((d) => send(d, { title: 'Question of the day', body: q, url: '/today', tag: `daily:${date}` })))
+        sent++
+      }
+    }
     if (!force && hour !== prefsFrom(data.reminders).hour) continue
     for (const r of remindersFor(data, date)) {
       // the log's key is unique per student: a second insert fails, so nothing is sent twice
