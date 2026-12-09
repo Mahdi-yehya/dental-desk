@@ -11,6 +11,7 @@ import { GradesAssistant } from '../features/grades/assistant/GradesAssistant'
 import { closeAssistant, useAssistantOpen } from '../lib/ui'
 import { useSync } from '../lib/sync'
 import { claimReferral } from '../lib/referral'
+import { refreshReminders } from '../lib/notifications'
 
 export function AppLayout() {
   const { pathname } = useLocation()
@@ -18,7 +19,11 @@ export function AppLayout() {
   const { userId } = useSync()
   // came through a classmate's invite link: credit them now that this account exists
   useEffect(() => {
-    if (userId) void claimReferral()
+    if (userId) {
+      void claimReferral()
+      // keeps this phone's notifications working if the sending key ever changed
+      void refreshReminders()
+    }
   }, [userId])
   useEffect(() => {
     window.scrollTo({ top: 0 })

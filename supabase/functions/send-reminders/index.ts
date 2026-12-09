@@ -37,8 +37,10 @@ interface Device {
 
 /** The sending keys. Made once, kept in the private schema; only the public half ever leaves. */
 async function keys() {
-  const { data } = await admin.rpc('reminder_secrets')
-  const s = (data ?? {}) as Record<string, string>
+  const { data, error } = await admin.rpc('reminder_secrets')
+  // never make new keys after a failed read: new keys cut off every phone that signed up with the old ones
+  if (error || !data) throw new Error(`couldn't read the sending keys: ${error?.message ?? 'empty'}`)
+  const s = data as Record<string, string>
   if (!s.vapid_public || !s.vapid_private) {
     const k = webpush.generateVAPIDKeys()
     await admin.rpc('set_reminder_secret', { k: 'vapid_public', v: k.publicKey })
@@ -190,8 +192,10 @@ async function send(device: Device, payload: Record<string, string>) {
   } catch (e) {
     const status = (e as { statusCode?: number }).statusCode
     console.error('push failed', status, (e as { body?: string }).body ?? String(e))
-    // the device turned notifications off or the app was removed: forget it
-    if (status === 404 || status === 410) {
+    // the device turned notifications off, the app was removed, or it signed up with an older sending key
+    // (the app signs it up again with the current key the next time it opens): forget it
+    const body = String((e as { body?: string }).body ?? '')
+    if (status === 404 || status === 410 || /VapidPkHashMismatch|do not correspond/.test(body)) {
       await admin.from('push_subscriptions').delete().eq('endpoint', device.endpoint)
       return 'removed'
     }

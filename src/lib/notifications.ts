@@ -31,6 +31,33 @@ function keyBytes(base64url: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0))
 }
 
+const sameKey = (a: ArrayBuffer | null | undefined, b: Uint8Array) => !!a && a.byteLength === b.length && new Uint8Array(a).every((x, i) => x === b[i])
+
+/**
+ * This device's subscription, made with the service's current sending key. A subscription made with an
+ * older key can't receive anything, so it's replaced (and the old address forgotten).
+ */
+async function subscribe(reg: ServiceWorkerRegistration, key: Uint8Array) {
+  const old = await reg.pushManager.getSubscription()
+  if (old && sameKey(old.options.applicationServerKey, key)) return old
+  if (old) {
+    await supabase?.from('push_subscriptions').delete().eq('endpoint', old.endpoint)
+    await old.unsubscribe()
+  }
+  return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key as BufferSource })
+}
+
+async function save(sub: PushSubscription) {
+  const j = sub.toJSON()
+  const { error } = await supabase!.from('push_subscriptions').upsert({
+    endpoint: j.endpoint,
+    p256dh: j.keys?.p256dh,
+    auth: j.keys?.auth,
+    time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Beirut',
+  })
+  return error
+}
+
 /** Asks permission, subscribes this device, and saves it to the student's account. */
 export async function turnOnReminders(): Promise<string | undefined> {
   if (!supabase) return 'Accounts aren’t set up yet.'
@@ -42,17 +69,26 @@ export async function turnOnReminders(): Promise<string | undefined> {
   const { data: key, error: keyError } = await supabase.rpc('vapid_public_key')
   if (keyError || !key) return 'Couldn’t reach the reminder service. Try again in a moment.'
   try {
-    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key as string) }))
-    const j = sub.toJSON()
-    const { error } = await supabase.from('push_subscriptions').upsert({
-      endpoint: j.endpoint,
-      p256dh: j.keys?.p256dh,
-      auth: j.keys?.auth,
-      time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Beirut',
-    })
-    if (error) return 'Couldn’t save this device. Try again.'
+    if (await save(await subscribe(reg, keyBytes(key as string)))) return 'Couldn’t save this device. Try again.'
   } catch {
     return 'This device couldn’t turn on notifications. Try again, or check your phone’s notification settings.'
+  }
+}
+
+/**
+ * On app start, for a signed-in student who already has notifications on: makes sure this device is
+ * subscribed with the current sending key and saved to their account. Silent; never asks permission.
+ */
+export async function refreshReminders() {
+  if (!supabase || !supported() || Notification.permission !== 'granted') return
+  try {
+    const reg = await navigator.serviceWorker.getRegistration()
+    if (!reg || !(await reg.pushManager.getSubscription())) return
+    const { data: key, error } = await supabase.rpc('vapid_public_key')
+    if (error || !key) return
+    await save(await subscribe(reg, keyBytes(key as string)))
+  } catch {
+    // try again next time the app opens
   }
 }
 
