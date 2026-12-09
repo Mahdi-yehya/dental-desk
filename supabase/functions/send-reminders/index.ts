@@ -253,7 +253,7 @@ async function runPush(force?: boolean) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const secrets = await keys()
-  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean; user_id?: string; variant?: string; campaign?: string }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; force?: boolean; reply_id?: string; announcement_id?: string; u?: string; t?: string; quiz_id?: string; send?: boolean; user_id?: string; variant?: string; campaign?: string; subject?: string; lines?: string[]; cta?: { label: string; path: string } }
 
   // "Stop these emails": from the link in an email (via the app's /unsubscribe page) or the mail app's one-tap Unsubscribe
   const query = new URL(req.url).searchParams
@@ -281,11 +281,14 @@ Deno.serve(async (req) => {
 
   // an announcement: only the admin can send one, to everyone who hasn't turned announcement alerts off
   if (body.action === 'announce' && body.announcement_id) {
-    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-    const { data } = await admin.auth.getUser(token)
-    if (!data.user) return json({ error: 'Sign in first' }, 401)
-    const { data: isAdmin } = await admin.from('admins').select('user_id').eq('user_id', data.user.id).maybeSingle()
-    if (!isAdmin) return json({ error: 'Not allowed' }, 403)
+    // from the admin page (admin's sign-in) or from the scheduler / database (cron secret)
+    if (req.headers.get('x-cron-secret') !== secrets.cron_secret) {
+      const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+      const { data } = await admin.auth.getUser(token)
+      if (!data.user) return json({ error: 'Sign in first' }, 401)
+      const { data: isAdmin } = await admin.from('admins').select('user_id').eq('user_id', data.user.id).maybeSingle()
+      if (!isAdmin) return json({ error: 'Not allowed' }, 403)
+    }
     const { data: a } = await admin.from('announcements').select('id, body').eq('id', body.announcement_id).maybeSingle()
     if (!a) return json({ error: 'No such announcement' }, 404)
     const [{ data: devices }, { data: prefs }] = await Promise.all([
@@ -422,6 +425,35 @@ Deno.serve(async (req) => {
     let skipped = 0
     for (const s of targets) {
       const e = dailyLaunchEmail(q.q, body.campaign, s.name)
+      if (body.send) {
+        const { error } = await admin.from('notification_log').insert({ user_id: s.id, key: e.key })
+        if (error) {
+          skipped++
+          continue
+        }
+      }
+      const ok = await sendEmail(apiKey, secrets.unsubscribe_secret, s, body.send ? e : { ...e, subject: `[Test] ${e.subject}` }, 'note')
+      if (ok) sent++
+      else if (body.send) await admin.from('notification_log').delete().eq('user_id', s.id).eq('key', e.key)
+      await new Promise((r) => setTimeout(r, 600))
+    }
+    return json({ to: targets.length, sent, alreadySent: skipped, test: !body.send })
+  }
+
+  // a one-off personal note from Mahdi (finals, news): the words come in the request, one button, "Hi <name>,".
+  // Without send, only to the admins as a test; with send, once per campaign to every student with emails on.
+  if (body.action === 'note-email' && body.campaign && /^[a-z0-9-]{1,40}$/.test(body.campaign) && body.subject && body.lines?.length && body.cta?.path?.startsWith('/')) {
+    const apiKey = Deno.env.get('RESEND_API_KEY')
+    if (!apiKey) return json({ error: 'no RESEND_API_KEY secret' }, 400)
+    const all = await students()
+    const { data: admins } = await admin.from('admins').select('user_id')
+    const adminIds = new Set((admins ?? []).map((a) => a.user_id))
+    const targets = body.send ? all.filter((s) => prefsFrom(s.data.reminders).email !== false) : all.filter((s) => adminIds.has(s.id))
+    let sent = 0
+    let skipped = 0
+    for (const s of targets) {
+      const hi = s.name?.trim().split(/\s+/)[0]
+      const e: Email = { key: `email:${body.campaign}`, kind: 'week', subject: body.subject, heading: hi ? `Hi ${hi},` : 'Hi,', lines: body.lines, cta: body.cta }
       if (body.send) {
         const { error } = await admin.from('notification_log').insert({ user_id: s.id, key: e.key })
         if (error) {
