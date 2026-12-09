@@ -16,8 +16,8 @@ const quiz: QuizSummary = {
 let started = 0
 let result: QuizResult | undefined
 const board: LeaderRow[] = [
-  { rank: 1, name: 'Nour El Saheli', score: 3, seconds: 151, is_me: false },
-  { rank: 2, name: 'Mostafa', score: 2, seconds: 201, is_me: false },
+  { rank: 1, name: 'Sample Student', score: 3, seconds: 151, is_me: false },
+  { rank: 2, name: 'Sample Classmate', score: 2, seconds: 201, is_me: false },
 ]
 
 export const sample = {

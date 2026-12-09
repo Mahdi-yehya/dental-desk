@@ -16,8 +16,8 @@ export const sample = {
     return { ...state }
   },
   board: async (): Promise<StreakRow[]> => [
-    { rank: 1, name: 'Nour El Saheli', streak: 5, correct: 4, is_me: false },
+    { rank: 1, name: 'Sample Student', streak: 5, correct: 4, is_me: false },
     { rank: 2, name: 'Test', streak: state.picked === null ? 2 : 3, correct: state.correct, is_me: true },
-    { rank: 3, name: 'Mostafa', streak: 1, correct: 0, is_me: false },
+    { rank: 3, name: 'Sample Classmate', streak: 1, correct: 0, is_me: false },
   ],
 }
